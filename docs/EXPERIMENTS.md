@@ -1,6 +1,6 @@
 # Experiments & Full Ablation Records
 
-> Complete benchmark tables, training configurations, and statistical verification records backed by [`results/`](../results/) and [`eval/v5_recompute.py`](../eval/v5_recompute.py).
+> Complete benchmark tables, training configurations, and statistical verification records backed by [`results/`](../results/), [`eval/v5_recompute.py`](../eval/v5_recompute.py), and [`eval/v6_recompute.py`](../eval/v6_recompute.py).
 
 ---
 
@@ -85,7 +85,46 @@ Replacing Qwen3-VL's non-overlapping 3D patch `nn.Conv3d` (`kernel == stride == 
 
 ---
 
-## 5. Full GPU Training, Serving & Demo Recording Commands
+## 5. V6 RL Post-Training: Semantic Tree-Branching, RFT, Tree-DPO & Online RLOO (`results/v6_rl_summary.json`)
+
+Starting from frozen `M3 SFT Ep2` (`10/19 [52.63%]` Dev-19), V6 evaluates real-environment exploration and post-training across a `54`-task zero-leakage Train pool (`10` hard, `24` unexplored, `12` medium, `8` easy) and a one-shot frozen `14`-task blind split (`Fresh-Holdout-14`, `seed=919`, `max_steps=25`, `41` official subtasks).
+
+### Concurrent SQLite-Isolated Tree-Branching & Semantic Deduplication
+
+- **Stage 0 `Pass@4` Probe (`10` hard tasks, `T=0.7, K=4`)**: While greedy decoding scored `0/10`, sampling yielded `2/10` (`M3 Ep2`) and `2/10` (`M3 Ep1`) — union **`3/10 (30%)` Pass@8** with subtask variance on `10/10` tasks. Auditing `15` early divergence pairs showed `11/15` (`73.33%`) were ±2–7px coordinate jitter on the same DOM target, whereas DOM semantic signatures exposed `15` distinct semantic forks (`7` sharing exact PNG SHA-256).
+- **2-Pass Concurrent Tree Collection (`3` SQLite-isolated workers + dynamic micro-batched `rl.batched_server`, `17.87–18.32 GiB` peak VRAM)**: Across `182` candidate branch nodes (`20` fail-closed `replay_mismatch`), `162` nodes were probed with batched `/sample_candidates`, pruning **`112/162 (69.14%)`** single-semantic nodes at zero rollout cost and branching on `50` multi-semantic nodes (`64` rollouts → **`18/64 [28.12%]`** rescued to full pass).
+- **Dataset Builds (`rl/dataset_builder.py`)**: Pass 1 yielded `1,783` RFT rows (`713` self-generated from `37` passing episodes + `1,070` `M3` replay) and `9` strict exact-state DPO pairs. Combining Pass 1+2 yielded `2,885` RFT rows (`1,154` self + `1,731` replay) and `27` DPO pairs (`7` `strong_pass_vs_fail`, `19` `subtask_gain`, `1` `efficiency_gain`), all verified for `leakage_checks_passed = true`.
+
+### Dev-19 Closed-Loop Ablation (`n=19`, `55` subtasks, `seed=911`, `max_steps=25`)
+
+| Checkpoint / Method | Init | Update Budget / Peak VRAM | Dev-19 Pass | Wilson 95% CI | Subtasks (`n=55`) | Total Steps / Repeats | Paired vs `M3 Ep2` |
+| --- | --- | --- | ---: | --- | ---: | ---: | --- |
+| `dev_m3_ep2` (V5 baseline) | Base | `568` SFT steps / `30.00 GiB` | `10/19` (`52.63%`) | `[0.3171, 0.7267]` | `37/55` (`67.27%`) | `392` / `2` | — |
+| `dev_v6_rft_ep1` | `M3 Ep2` | `112` steps, `lr=2e-5` / `27.36 GiB` | `11/19` (`57.89%`) | `[0.3628, 0.7686]` | `41/55` (`74.55%`) | `394` / `1` | `2W/1L` (`p=1.0`) |
+| **`dev_v6_rft_ep2` (`BEST_V6`)** | **`M3 Ep2`** | **`224` steps, `lr=2e-5` / `27.36 GiB`** | **`12/19` (`63.16%`)** | **`[0.4104, 0.8085]`** | **`40/55` (`72.73%`)** | **`407` / `0`** | **`2W/0L` (`p=0.5`)** |
+| `dev_v6_tree_ep1` (Length-Norm DPO) | `M3 Ep2` | `2` steps (`27` pairs, `beta=2.0`) | `8/19` (`42.11%`) | `[0.2314, 0.6372]` | `34/55` (`61.82%`) | `396` / `2` | `0W/2L` (`p=0.5`) |
+| `dev_v6_tree_ep2` (Length-Norm DPO) | `M3 Ep2` | `4` steps (`27` pairs, `beta=2.0`) | `7/19` (`36.84%`) | `[0.1915, 0.5896]` | `33/55` (`60.00%`) | `403` / `3` | `1W/4L` (`p=0.375`) |
+| `dev_v6_rft_tree_ep1` | `V6-RFT Ep2` | `7` steps (`27` pairs, `lr=1e-5`) | `11/19` (`57.89%`) | `[0.3628, 0.7686]` | `41/55` (`74.55%`) | `411` / `0` | `1W/0L` (`p=1.0`) |
+| `dev_v6_rft_tree_ep2` | `V6-RFT Ep2` | `14` steps (`27` pairs, `lr=1e-5`) | `10/19` (`52.63%`) | `[0.3171, 0.7267]` | `36/55` (`65.45%`) | `411` / `0` | `1W/1L` (`p=1.0`) |
+| `dev_v6_rloo_r0` (Online RLOO R0) | `V6-RFT Ep2` | `3` opt steps (`mean_kl=0.00127`) / `20.01 GiB` | `11/19` (`57.89%`) | `[0.3628, 0.7686]` | `40/55` (`72.73%`) | `385` / `5` | `2W/1L` (`p=1.0`) |
+| `dev_v6_rloo_r1` (Online RLOO R1) | `RLOO R0` | `4` opt steps (`mean_kl=0.00109`) / `20.04 GiB` | `11/19` (`57.89%`) | `[0.3628, 0.7686]` | **`42/55` (`76.36%`)** | **`389`** / `2` | `2W/1L` (`p=1.0`) |
+
+- **Online RLOO Telemetry (`rl/train_online_rloo.py`)**: Sampling at `T=0.8, top_p=1.0, top_k=0, G=4` (`12` tasks/round) yielded `93.75%` rollout pass in Round 0 (`7/12` zero-variance groups skipped; `5` active groups) and `70.83%` in Round 1 (`4/12` skipped; `8` active groups). Across just `7` total optimizer steps (`kl_beta=0.03, lr=1.5e-5, mbs=2, groups_per_step=2`), Dev-19 execution shortened by **`4.42%`** (`407 → 389` total steps) with subtask completion reaching **`42/55` (`76.36%`, macro `77.63%`)**.
+
+### One-Shot Blind Evaluation on Frozen `Fresh-Holdout-14` (`seed=919`, `max_steps=25`)
+
+Locked exclusively by Dev-19 selection, `V6-RFT Ep2` was compared once against `M3 Ep2` on `14` previously untouched OpenApps tasks (`41` subtasks; per-task records withheld):
+
+| Arm (`Fresh-Holdout-14`) | Whole-Task Pass | Wilson 95% CI (`n=14`) | Subtasks (`n=41`) | Macro Subtask Rate | Mean Steps | Repeats / Invalid |
+| --- | ---: | --- | ---: | ---: | ---: | --- |
+| `v6_fresh_holdout_m3_ep2` | `4/14` (`28.57%`) | `[0.1172, 0.5465]` | `19/41` (`46.34%`) | `50.60%` | `19.57` | `4` / `0` |
+| **`v6_fresh_holdout_best_v6` (`V6-RFT Ep2`)** | **`5/14` (`35.71%`)** | **`[0.1634, 0.6124]`** | **`21/41` (`51.22%`)** | **`55.95%`** | **`18.64`** | `5` / `1` |
+
+- Paired McNemar contingency table (`Best V6` vs `M3 Ep2`): `n_wins = 1, n_losses = 0, n_both_pass = 4, n_both_fail = 9` (`exact_mcnemar_two_sided_p = 1.0`, directional only).
+
+---
+
+## 6. Full GPU Training, Serving & Demo Recording Commands
 
 Requires local `Qwen/Qwen3-VL-8B-Instruct` weights, `pip install ".[all]"`, and an external Playwright + BrowserGym + OpenApps setup:
 
@@ -107,7 +146,27 @@ python -B -m policy.eval_openapps --run-tag dev_demo --split dev --mode policy_o
   --api-url <SERVER_URL> --task-freeze-json /path/to/openapps_task_freeze.json \
   --tasks-yaml /path/to/longer_horizon.yaml --output-dir runs/eval_demo
 
-# 4. Assemble a verified, sanitized rollout GIF from any successful Dev episode
+# 4. V6 Concurrent Semantic Tree-Branching + RFT / DPO + Online RLOO
+python -B -m rl.batched_server --model-path /path/to/Qwen3-VL-8B-Instruct \
+  --prompt-config /path/to/prompt_cfg.json --policy-adapter runs/m3_policy/adapter_epoch_2 --port 39950
+python -B -m rl.tree_sampler --mode tree_collect --api-url <SERVER_URL> \
+  --out-dir runs/rl_v6/tree_collect --pool-json /path/to/v6_train_pool.json \
+  --task-freeze-json /path/to/openapps_task_freeze.json --tasks-yaml /path/to/longer_horizon.yaml
+python -B -m rl.dataset_builder --tree-roots runs/rl_v6/tree_collect \
+  --probe-root runs/rl_v6/passk_probe --replay-jsonl /path/to/m3_train.jsonl \
+  --task-freeze-json /path/to/openapps_task_freeze.json --tasks-yaml /path/to/longer_horizon.yaml \
+  --out-dir runs/rl_v6/datasets
+python -B -m rl.train_rft_dpo --mode rft --run-name v6_rft \
+  --model-path /path/to/Qwen3-VL-8B-Instruct --init-adapter runs/m3_policy/adapter_epoch_2 \
+  --prompt-config /path/to/prompt_cfg.json --rft-jsonl runs/rl_v6/datasets/v6_rft_train.jsonl \
+  --output-dir runs/rl_v6/checkpoints
+python -B -m rl.train_online_rloo --rollouts-dir runs/rl_v6/online_rloo/round_0 \
+  --model-path /path/to/Qwen3-VL-8B-Instruct --prompt-config /path/to/prompt_cfg.json \
+  --policy-adapter runs/rl_v6/checkpoints/v6_rft/adapter_epoch_2 \
+  --ref-adapter runs/rl_v6/checkpoints/v6_rft/adapter_epoch_2 \
+  --out-adapter runs/rl_v6/checkpoints/v6_rloo_r0 --temperature 0.8 --kl-beta 0.03
+
+# 5. Assemble a verified, sanitized rollout GIF from any successful Dev episode
 python -B tools/record_openapps_gif.py \
   --episode runs/eval_demo/dev_demo/episodes/<TASK_ID>.json \
   --frames-dir runs/eval_demo/dev_demo/frames/<TASK_ID> \

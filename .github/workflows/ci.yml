@@ -48,3 +48,6 @@ jobs:
 
       - name: Recompute and verify V5 results
         run: python -B -m eval.v5_recompute
+
+      - name: Recompute and verify V6 results
+        run: python -B -m eval.v6_recompute

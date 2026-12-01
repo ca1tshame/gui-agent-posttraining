@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gui-agent-posttraining"
-version = "0.2.0"
-description = "Multimodal GUI policy post-training, cross-domain semantic transition verification, native tool-use protocol alignment, process reward modeling, and Conv3d-free operator acceleration."
+version = "0.3.0"
+description = "Multimodal GUI policy post-training (SFT, Semantic Tree-Branching RFT/DPO, Online RLOO), cross-domain transition verification, native tool-use protocol alignment, process reward modeling, and Conv3d-free operator acceleration."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
@@ -41,6 +41,7 @@ include = [
     "training*",
     "prm*",
     "policy*",
+    "rl*",
 ]
 
 [tool.pytest.ini_options]

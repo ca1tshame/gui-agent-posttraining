@@ -27,6 +27,7 @@ from .v5_recompute import (
     verify_all_results,
     wilson_ci,
 )
+from .v6_recompute import verify_v6_results
 
 __all__ = [
     "CLASSES",
@@ -49,5 +50,6 @@ __all__ = [
     "risk_auc_suite",
     "screen_episode",
     "verify_all_results",
+    "verify_v6_results",
     "wilson_ci",
 ]

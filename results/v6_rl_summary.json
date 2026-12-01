@@ -1,0 +1,756 @@
+{
+  "benchmark": "V6 GUI RL Post-Training over Frozen OpenApps M3 SFT (Qwen3-VL-8B-Instruct, 1024x576 dark/desktop)",
+  "task_names_withheld": true,
+  "per_task_vectors_withheld": true,
+  "isolation_note": "Real OpenApps task identifiers and per-task success/subtask vectors are withheld for Fresh-Holdout-14 (and task names are withheld across Dev-19 and Stage 0 probes) to prevent combinatorial re-identification. Aggregate counts, contingency tables, and accounting totals permit exact recomputation in eval/v6_recompute.py.",
+  "splits": {
+    "v6_train_pool_n": 54,
+    "v6_train_pool_tiers": {
+      "tier_hard": 10,
+      "tier_unexplored": 24,
+      "tier_medium": 12,
+      "tier_easy": 8
+    },
+    "v6_fresh_holdout_n": 14,
+    "v6_fresh_holdout_seed": 919,
+    "v6_fresh_holdout_max_steps": 25,
+    "v6_fresh_holdout_sha256": "3893ec9b909e6532c6e6391e39df87be967f9bb73f05432dec8e95da47483726",
+    "zero_leakage_verified": true
+  },
+  "stage0_passk_probe": {
+    "m3_ep2_t07_k4": {
+      "k": 4,
+      "temperature": 0.7,
+      "seed": 281,
+      "n_tasks": 10,
+      "n_rollouts": 40,
+      "pass_at_1_mean": 0.05,
+      "pass_at_k_count": 2,
+      "pass_at_k_rate": 0.2,
+      "tasks_with_terminal_variance": 2,
+      "tasks_with_subtask_variance": 8,
+      "mean_unique_trajectories_per_task": 3.9,
+      "mean_unique_step0_actions": 1.0,
+      "total_steps": 956,
+      "total_invalid_actions": 0,
+      "invalid_action_rate": 0.0,
+      "elapsed_s": 4420.99
+    },
+    "m3_ep1_t07_k4": {
+      "k": 4,
+      "temperature": 0.7,
+      "seed": 281,
+      "n_tasks": 10,
+      "n_rollouts": 40,
+      "pass_at_1_mean": 0.1,
+      "pass_at_k_count": 2,
+      "pass_at_k_rate": 0.2,
+      "tasks_with_terminal_variance": 2,
+      "tasks_with_subtask_variance": 7,
+      "mean_unique_trajectories_per_task": 3.8,
+      "mean_unique_step0_actions": 1.1,
+      "total_steps": 914,
+      "total_invalid_actions": 0,
+      "invalid_action_rate": 0.0,
+      "elapsed_s": 4231.12
+    },
+    "combined": {
+      "union_pass_at_k_tasks": 3,
+      "union_actionable_variance_tasks": 10
+    },
+    "fork_jitter_audit": {
+      "naive_forks_total": 15,
+      "naive_jitter_forks": 11,
+      "naive_jitter_rate": 0.7333,
+      "semantic_forks_exposed": 15,
+      "exact_same_sha_forks": 7
+    }
+  },
+  "tree_branching_and_datasets": {
+    "pass1_m3_ep2": {
+      "n_active_tasks": 24,
+      "elapsed_s": 4348.43,
+      "workers": 3,
+      "base_executed": 48,
+      "base_success": 23,
+      "nodes_probed": 76,
+      "skipped_single_semantic": 55,
+      "branches_executed": 22,
+      "branch_success": 9,
+      "replay_mismatch": 6,
+      "server_stats": {
+        "predict_requests": 1733,
+        "predict_batches": 1455,
+        "mean_batch_size": 1.191,
+        "max_observed_batch_size": 3,
+        "mean_batch_latency_s": 2.6002,
+        "candidate_requests": 76,
+        "mean_candidate_latency_s": 4.178,
+        "peak_vram_gb": 17.871,
+        "alloc_vram_gb": 16.521
+      }
+    },
+    "pass2_m3_ep1": {
+      "n_active_tasks": 28,
+      "elapsed_s": 4728.61,
+      "workers": 3,
+      "base_executed": 28,
+      "base_success": 10,
+      "nodes_probed": 86,
+      "skipped_single_semantic": 57,
+      "branches_executed": 42,
+      "branch_success": 9,
+      "replay_mismatch": 14,
+      "server_stats": {
+        "predict_requests": 1565,
+        "predict_batches": 1338,
+        "mean_batch_size": 1.17,
+        "max_observed_batch_size": 2,
+        "mean_batch_latency_s": 2.641,
+        "candidate_requests": 86,
+        "mean_candidate_latency_s": 4.4136,
+        "peak_vram_gb": 18.32,
+        "alloc_vram_gb": 16.521
+      }
+    },
+    "combined_accounting": {
+      "attempted_nodes": 182,
+      "replay_mismatch": 20,
+      "nodes_probed": 162,
+      "skipped_single_semantic": 112,
+      "node_branched": 50,
+      "semantic_prune_rate": 0.6914,
+      "branches_executed": 64,
+      "branches_rescued": 18,
+      "branch_rescue_rate": 0.2812
+    },
+    "datasets": {
+      "rft_pass1_used_for_v6_rft": {
+        "rft_self_rows": 713,
+        "rft_replay_rows": 1070,
+        "rft_total_rows": 1783,
+        "rft_episodes_by_source": {
+          "probe_m3_ep2_t07_k4": 2,
+          "probe_m3_ep1_t07_k4": 4,
+          "tree_collect_base": 22,
+          "tree_collect_branch_rescued": 9
+        },
+        "dpo_total_pairs": 9,
+        "dpo_stats": {
+          "pair_strong_pass_vs_fail": 4,
+          "pair_subtask_gain": 5,
+          "node_branched": 21,
+          "node_skipped_single_semantic": 55,
+          "node_replay_mismatch": 6,
+          "skipped_tie_or_small_delta": 12
+        },
+        "leakage_checks_passed": true
+      },
+      "combined_pass1_pass2": {
+        "rft_self_rows": 1154,
+        "rft_replay_rows": 1731,
+        "rft_total_rows": 2885,
+        "rft_episodes_by_source": {
+          "probe_m3_ep2_t07_k4": 2,
+          "probe_m3_ep1_t07_k4": 4,
+          "tree_collect_base": 22,
+          "tree_collect_branch_rescued": 9,
+          "tree_collect_ep1_base": 10,
+          "tree_collect_ep1_branch_rescued": 9
+        },
+        "dpo_total_pairs": 27,
+        "dpo_stats": {
+          "pair_strong_pass_vs_fail": 7,
+          "pair_subtask_gain": 19,
+          "pair_efficiency_gain": 1,
+          "node_branched": 50,
+          "node_skipped_single_semantic": 112,
+          "node_replay_mismatch": 20,
+          "skipped_tie_or_small_delta": 40
+        },
+        "leakage_checks_passed": true
+      }
+    }
+  },
+  "training_runs": {
+    "v6_rft": {
+      "mode": "rft",
+      "init_adapter_tag": "m3_ep2",
+      "epochs": 2,
+      "micro_batch_size": 4,
+      "grad_accum": 4,
+      "lr": 2e-05,
+      "optimizer_steps": 224,
+      "dev_evals": [
+        {
+          "epoch": 0,
+          "step": 0,
+          "dev_nll_loss": 0.03339
+        },
+        {
+          "epoch": 1,
+          "step": 112,
+          "dev_nll_loss": 0.03099
+        },
+        {
+          "epoch": 2,
+          "step": 224,
+          "dev_nll_loss": 0.0323
+        }
+      ],
+      "gpu_seconds": 2812.25,
+      "peak_vram_gb": 27.355
+    },
+    "v6_tree": {
+      "mode": "tree_dpo",
+      "init_adapter_tag": "m3_ep2",
+      "epochs": 2,
+      "micro_batch_size": 2,
+      "grad_accum": 8,
+      "lr": 2e-05,
+      "beta": 2.0,
+      "lambda_nll": 0.25,
+      "sft_reg_weight": 0.25,
+      "optimizer_steps": 4,
+      "dev_evals": [
+        {
+          "epoch": 0,
+          "step": 0,
+          "dev_nll_loss": 0.03339
+        },
+        {
+          "epoch": 1,
+          "step": 2,
+          "dev_nll_loss": 0.03369
+        },
+        {
+          "epoch": 2,
+          "step": 4,
+          "dev_nll_loss": 0.03526
+        }
+      ],
+      "gpu_seconds": 294.3,
+      "peak_vram_gb": 26.787
+    },
+    "v6_rft_tree": {
+      "mode": "tree_dpo",
+      "init_adapter_tag": "v6_rft_ep2",
+      "epochs": 2,
+      "micro_batch_size": 2,
+      "grad_accum": 2,
+      "lr": 1e-05,
+      "beta": 2.0,
+      "lambda_nll": 0.25,
+      "sft_reg_weight": 0.25,
+      "optimizer_steps": 14,
+      "dev_evals": [
+        {
+          "epoch": 0,
+          "step": 0,
+          "dev_nll_loss": 0.0323
+        },
+        {
+          "epoch": 1,
+          "step": 7,
+          "dev_nll_loss": 0.03228
+        },
+        {
+          "epoch": 2,
+          "step": 14,
+          "dev_nll_loss": 0.03264
+        }
+      ],
+      "gpu_seconds": 293.85,
+      "peak_vram_gb": 26.787
+    },
+    "v6_online_rloo": {
+      "init_and_ref_adapter_tag": "v6_rft_ep2",
+      "config": {
+        "temperature": 0.8,
+        "top_p": 1.0,
+        "top_k": 0,
+        "g": 4,
+        "n_tasks_per_round": 12,
+        "max_steps": 30,
+        "kl_beta": 0.03,
+        "lr": 1.5e-05,
+        "groups_per_step": 2,
+        "micro_batch_size": 2
+      },
+      "rounds": {
+        "round_0": {
+          "status": "RLOO_UPDATED",
+          "total_task_groups": 12,
+          "skipped_zero_var_groups": 7,
+          "active_groups": 5,
+          "active_trajectories": 20,
+          "groups_per_step": 2,
+          "n_opt_steps": 3,
+          "mean_reward": 0.963,
+          "pass_rate_rollouts": 0.9375,
+          "mean_subtask_rate_rollouts": 0.9635,
+          "mean_pg_loss": -0.00206,
+          "mean_kl": 0.00127,
+          "max_kl": 0.18519,
+          "grad_norm": 0.0702,
+          "max_grad_norm": 0.1319,
+          "gpu_seconds": 357.39,
+          "peak_vram_gb": 20.009
+        },
+        "round_1": {
+          "status": "RLOO_UPDATED",
+          "total_task_groups": 12,
+          "skipped_zero_var_groups": 4,
+          "active_groups": 8,
+          "active_trajectories": 32,
+          "groups_per_step": 2,
+          "n_opt_steps": 4,
+          "mean_reward": 0.7723,
+          "pass_rate_rollouts": 0.7083,
+          "mean_subtask_rate_rollouts": 0.8073,
+          "mean_pg_loss": -1e-05,
+          "mean_kl": 0.00109,
+          "max_kl": 0.10611,
+          "grad_norm": 0.0215,
+          "max_grad_norm": 0.0626,
+          "gpu_seconds": 535.27,
+          "peak_vram_gb": 20.043
+        }
+      },
+      "rloo_efficiency_summary": {
+        "rft_ep2_total_steps": 407,
+        "rloo_r0_total_steps": 385,
+        "rloo_r1_total_steps": 389,
+        "rloo_r1_step_reduction_pct": 4.42,
+        "rloo_r1_consistent_speedup_passing_tasks": 9,
+        "rloo_r1_passing_tasks_total": 11,
+        "rloo_total_opt_steps": 7
+      }
+    }
+  },
+  "dev_19": {
+    "benchmark": "OpenApps frozen Dev split (19 composite tasks, 55 official subtasks, dark/desktop 1024x576, seed=911, max_steps=25)",
+    "task_names_withheld": true,
+    "per_task_vectors_withheld": true,
+    "selected_best_policy": "dev_v6_rft_ep2",
+    "runs": {
+      "dev_m3_ep2": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 10,
+          "success_rate": 0.5263,
+          "success_wilson_95_ci": [
+            0.3171,
+            0.7267
+          ],
+          "subtasks_passed": 37,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.6727,
+          "macro_subtask_rate": 0.7193,
+          "mean_steps": 20.63,
+          "total_steps": 392,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 2,
+          "elapsed_s": 2067.79
+        }
+      },
+      "dev_v6_rft_ep1": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 11,
+          "success_rate": 0.5789,
+          "success_wilson_95_ci": [
+            0.3628,
+            0.7686
+          ],
+          "subtasks_passed": 41,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7455,
+          "macro_subtask_rate": 0.75,
+          "mean_steps": 20.74,
+          "total_steps": 394,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 1,
+          "elapsed_s": 1151.81,
+          "failure_mode_counts": {
+            "success": 11,
+            "zero_progress_budget_exhausted": 3,
+            "partial_progress_budget_exhausted": 4,
+            "state_action_cycle_stuck": 1
+          },
+          "status_counts": {
+            "env_terminated": 11,
+            "step_budget": 7,
+            "deterministic_cycle_fuse": 1
+          }
+        }
+      },
+      "dev_v6_rft_ep2": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 12,
+          "success_rate": 0.6316,
+          "success_wilson_95_ci": [
+            0.4104,
+            0.8085
+          ],
+          "subtasks_passed": 40,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7273,
+          "macro_subtask_rate": 0.7632,
+          "mean_steps": 21.42,
+          "total_steps": 407,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 0,
+          "elapsed_s": 1190.55,
+          "failure_mode_counts": {
+            "success": 12,
+            "zero_progress_budget_exhausted": 3,
+            "partial_progress_budget_exhausted": 4
+          },
+          "status_counts": {
+            "env_terminated": 12,
+            "step_budget": 7
+          }
+        }
+      },
+      "dev_v6_tree_ep1": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 8,
+          "success_rate": 0.4211,
+          "success_wilson_95_ci": [
+            0.2314,
+            0.6372
+          ],
+          "subtasks_passed": 34,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.6182,
+          "macro_subtask_rate": 0.6579,
+          "mean_steps": 20.84,
+          "total_steps": 396,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 2,
+          "elapsed_s": 1174.09,
+          "failure_mode_counts": {
+            "success": 8,
+            "state_action_cycle_stuck": 1,
+            "partial_progress_budget_exhausted": 7,
+            "zero_progress_budget_exhausted": 3
+          },
+          "status_counts": {
+            "env_terminated": 8,
+            "deterministic_cycle_fuse": 1,
+            "step_budget": 10
+          }
+        }
+      },
+      "dev_v6_tree_ep2": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 7,
+          "success_rate": 0.3684,
+          "success_wilson_95_ci": [
+            0.1915,
+            0.5896
+          ],
+          "subtasks_passed": 33,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.6,
+          "macro_subtask_rate": 0.6272,
+          "mean_steps": 21.21,
+          "total_steps": 403,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 3,
+          "elapsed_s": 1213.55,
+          "failure_mode_counts": {
+            "success": 7,
+            "state_action_cycle_stuck": 2,
+            "partial_progress_budget_exhausted": 7,
+            "zero_progress_budget_exhausted": 3
+          },
+          "status_counts": {
+            "env_terminated": 7,
+            "deterministic_cycle_fuse": 2,
+            "step_budget": 10
+          }
+        }
+      },
+      "dev_v6_rft_tree_ep1": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 11,
+          "success_rate": 0.5789,
+          "success_wilson_95_ci": [
+            0.3628,
+            0.7686
+          ],
+          "subtasks_passed": 41,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7455,
+          "macro_subtask_rate": 0.7632,
+          "mean_steps": 21.63,
+          "total_steps": 411,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 0,
+          "elapsed_s": 1181.87,
+          "failure_mode_counts": {
+            "success": 11,
+            "partial_progress_budget_exhausted": 6,
+            "zero_progress_budget_exhausted": 2
+          },
+          "status_counts": {
+            "env_terminated": 11,
+            "step_budget": 8
+          }
+        }
+      },
+      "dev_v6_rft_tree_ep2": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 10,
+          "success_rate": 0.5263,
+          "success_wilson_95_ci": [
+            0.3171,
+            0.7267
+          ],
+          "subtasks_passed": 36,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.6545,
+          "macro_subtask_rate": 0.6842,
+          "mean_steps": 21.63,
+          "total_steps": 411,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 0,
+          "elapsed_s": 1190.33,
+          "failure_mode_counts": {
+            "success": 10,
+            "zero_progress_budget_exhausted": 4,
+            "partial_progress_budget_exhausted": 5
+          },
+          "status_counts": {
+            "env_terminated": 10,
+            "step_budget": 9
+          }
+        }
+      },
+      "dev_v6_rloo_r0": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 11,
+          "success_rate": 0.5789,
+          "success_wilson_95_ci": [
+            0.3628,
+            0.7686
+          ],
+          "subtasks_passed": 40,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7273,
+          "macro_subtask_rate": 0.7544,
+          "mean_steps": 20.26,
+          "total_steps": 385,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 5,
+          "elapsed_s": 1179.69,
+          "failure_mode_counts": {
+            "success": 11,
+            "state_action_cycle_stuck": 3,
+            "partial_progress_budget_exhausted": 4,
+            "zero_progress_budget_exhausted": 1
+          },
+          "status_counts": {
+            "env_terminated": 11,
+            "deterministic_cycle_fuse": 3,
+            "step_budget": 5
+          }
+        }
+      },
+      "dev_v6_rloo_r1": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 11,
+          "success_rate": 0.5789,
+          "success_wilson_95_ci": [
+            0.3628,
+            0.7686
+          ],
+          "subtasks_passed": 42,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7636,
+          "macro_subtask_rate": 0.7763,
+          "mean_steps": 20.47,
+          "total_steps": 389,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 2,
+          "elapsed_s": 1174.62,
+          "failure_mode_counts": {
+            "success": 11,
+            "zero_progress_budget_exhausted": 2,
+            "partial_progress_budget_exhausted": 5,
+            "state_action_cycle_stuck": 1
+          },
+          "status_counts": {
+            "env_terminated": 11,
+            "step_budget": 7,
+            "deterministic_cycle_fuse": 1
+          }
+        }
+      }
+    },
+    "paired_comparisons": {
+      "dev_v6_rft_ep1_vs_m3_ep2": {
+        "arm_a": "dev_m3_ep2",
+        "arm_b": "dev_v6_rft_ep1",
+        "n_wins": 2,
+        "n_losses": 1,
+        "n_both_pass": 9,
+        "n_both_fail": 7,
+        "exact_mcnemar_two_sided_p": 1.0
+      },
+      "dev_v6_rft_ep2_vs_m3_ep2": {
+        "arm_a": "dev_m3_ep2",
+        "arm_b": "dev_v6_rft_ep2",
+        "n_wins": 2,
+        "n_losses": 0,
+        "n_both_pass": 10,
+        "n_both_fail": 7,
+        "exact_mcnemar_two_sided_p": 0.5
+      },
+      "dev_v6_tree_ep1_vs_m3_ep2": {
+        "arm_a": "dev_m3_ep2",
+        "arm_b": "dev_v6_tree_ep1",
+        "n_wins": 0,
+        "n_losses": 2,
+        "n_both_pass": 8,
+        "n_both_fail": 9,
+        "exact_mcnemar_two_sided_p": 0.5
+      },
+      "dev_v6_tree_ep2_vs_m3_ep2": {
+        "arm_a": "dev_m3_ep2",
+        "arm_b": "dev_v6_tree_ep2",
+        "n_wins": 1,
+        "n_losses": 4,
+        "n_both_pass": 6,
+        "n_both_fail": 8,
+        "exact_mcnemar_two_sided_p": 0.375
+      },
+      "dev_v6_rft_tree_ep1_vs_m3_ep2": {
+        "arm_a": "dev_m3_ep2",
+        "arm_b": "dev_v6_rft_tree_ep1",
+        "n_wins": 1,
+        "n_losses": 0,
+        "n_both_pass": 10,
+        "n_both_fail": 8,
+        "exact_mcnemar_two_sided_p": 1.0
+      },
+      "dev_v6_rft_tree_ep2_vs_m3_ep2": {
+        "arm_a": "dev_m3_ep2",
+        "arm_b": "dev_v6_rft_tree_ep2",
+        "n_wins": 1,
+        "n_losses": 1,
+        "n_both_pass": 9,
+        "n_both_fail": 8,
+        "exact_mcnemar_two_sided_p": 1.0
+      },
+      "dev_v6_rloo_r0_vs_m3_ep2": {
+        "arm_a": "dev_m3_ep2",
+        "arm_b": "dev_v6_rloo_r0",
+        "n_wins": 2,
+        "n_losses": 1,
+        "n_both_pass": 9,
+        "n_both_fail": 7,
+        "exact_mcnemar_two_sided_p": 1.0
+      },
+      "dev_v6_rloo_r1_vs_m3_ep2": {
+        "arm_a": "dev_m3_ep2",
+        "arm_b": "dev_v6_rloo_r1",
+        "n_wins": 2,
+        "n_losses": 1,
+        "n_both_pass": 9,
+        "n_both_fail": 7,
+        "exact_mcnemar_two_sided_p": 1.0
+      }
+    }
+  },
+  "fresh_holdout_14": {
+    "benchmark": "One-shot frozen OpenApps Fresh-Holdout-14 blind split (14 previously untouched tasks, 41 official subtasks, dark/desktop 1024x576, seed=919, max_steps=25, zero test tuning)",
+    "task_names_withheld": true,
+    "per_task_vectors_withheld": true,
+    "isolation_note": "Per-task vectors, task IDs, and subtask counts are withheld to prevent combinatorial re-identification on the one-shot Fresh-Holdout-14 split; aggregate counts and paired 2x2 contingency table are published for exact Wilson CI and McNemar recomputation.",
+    "runs": {
+      "v6_fresh_holdout_m3_ep2": {
+        "reported": {
+          "n_tasks": 14,
+          "n_success": 4,
+          "success_rate": 0.2857,
+          "success_wilson_95_ci": [
+            0.1172,
+            0.5465
+          ],
+          "subtasks_passed": 19,
+          "subtasks_total": 41,
+          "micro_subtask_rate": 0.4634,
+          "macro_subtask_rate": 0.506,
+          "mean_steps": 19.57,
+          "total_steps": 274,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 4,
+          "elapsed_s": 828.07,
+          "failure_mode_counts": {
+            "success": 4,
+            "partial_progress_budget_exhausted": 6,
+            "state_action_cycle_stuck": 2,
+            "zero_progress_budget_exhausted": 2
+          },
+          "status_counts": {
+            "env_terminated": 4,
+            "step_budget": 8,
+            "deterministic_cycle_fuse": 2
+          }
+        }
+      },
+      "v6_fresh_holdout_best_v6": {
+        "reported": {
+          "n_tasks": 14,
+          "n_success": 5,
+          "success_rate": 0.3571,
+          "success_wilson_95_ci": [
+            0.1634,
+            0.6124
+          ],
+          "subtasks_passed": 21,
+          "subtasks_total": 41,
+          "micro_subtask_rate": 0.5122,
+          "macro_subtask_rate": 0.5595,
+          "mean_steps": 18.64,
+          "total_steps": 261,
+          "total_invalid_actions": 1,
+          "total_repeat_events": 5,
+          "elapsed_s": 763.42,
+          "failure_mode_counts": {
+            "success": 5,
+            "partial_progress_budget_exhausted": 5,
+            "state_action_cycle_stuck": 3,
+            "zero_progress_budget_exhausted": 1
+          },
+          "status_counts": {
+            "env_terminated": 5,
+            "step_budget": 6,
+            "deterministic_cycle_fuse": 3
+          }
+        }
+      }
+    },
+    "paired_comparisons": {
+      "fresh_holdout_best_v6_vs_m3_ep2": {
+        "arm_a": "v6_fresh_holdout_m3_ep2",
+        "arm_b": "v6_fresh_holdout_best_v6",
+        "n_wins": 1,
+        "n_losses": 0,
+        "n_both_pass": 4,
+        "n_both_fail": 9,
+        "exact_mcnemar_two_sided_p": 1.0
+      }
+    }
+  }
+}
