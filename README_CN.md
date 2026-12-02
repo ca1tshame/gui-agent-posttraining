@@ -2,14 +2,14 @@
 
 # GUI Agent Post-Training
 
-**面向 Qwen3-VL 多模态 GUI Agent 的策略后训练（SFT / RFT / 在线 RLOO）、过程验证与算子加速**
+**面向 Qwen3-VL 多模态 GUI Agent 的策略后训练（SFT / RFT / PPO-Clip 在线 RLOO）、过程验证与算子加速**
 
 [**English**](README.md) · [**简体中文**](README_CN.md)
 
 <p>
   <a href="https://github.com/ca1tshame/gui-agent-posttraining/actions/workflows/ci.yml"><img src="https://github.com/ca1tshame/gui-agent-posttraining/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Backbone-Qwen3--VL--8B-blue" alt="Qwen3-VL-8B" />
-  <img src="https://img.shields.io/badge/Dev--19_RFT-12%2F19_(63.2%25)-2563eb" alt="OpenApps Dev-19 12/19" />
+  <img src="https://img.shields.io/badge/Dev--19_V7@35-15%2F19_(78.9%25)-2563eb" alt="OpenApps Dev-19 V7@35 15/19" />
   <img src="https://img.shields.io/badge/OpenApps_Heldout-7%2F12_(p%3D0.016)-indigo" alt="OpenApps Heldout 7/12" />
   <img src="https://img.shields.io/badge/fastPE-5.75x_Train_%7C_50.8x_Infer-teal" alt="fastPE Speedup" />
   <img src="https://img.shields.io/badge/License-Apache--2.0-lightgrey" alt="Apache-2.0" />
@@ -46,8 +46,8 @@
 
 ## 核心技术亮点
 
-* **闭环策略 SFT 与语义树分叉 RFT（`rl/`、`policy/`）**：构建 `4,534` 条防泄漏多应用轨迹（`M3 SFT`：`Dev 0/19 → 10/19 [52.63%]`，`Heldout-12 0/12 → 7/12 [58.33%, p=0.016]`）。V6（`v0.3.0`）实现多进程 SQLite 隔离并行采样（峰值显存 `17.87–18.32 GiB`）与动作语义树剪枝，剪除 **`69.14%`（`112/162`）** 单语义冗余节点并挽救 **`18/64`** 分叉轨迹；基于成功自采样 + 专家回放的 **`V6-RFT Ep2`** 将 Dev-19 整题成功率提升至 **`12/19（63.16%）`**（`2W/0L`、`0` 无效动作、`0` 重复滞留），并将独立一次性盲测 `Fresh-Holdout-14` 从 `4/14` 提升至 **`5/14（35.71%）`**。
-* **单卡在线 RLOO 与负向结果透明归档（`rl/`）**：基于单底座双 LoRA 架构在单卡 48GB GPU 上完成两阶段在线 RLOO（`K3` KL，峰值显存 **`20.04 GiB`**），仅 `7` 次优化步即实现子任务最高 **`42/55（76.36%）`** 与 Dev 总步数下降 **`4.42%`（`407 → 389`）**；同时如实保留长度归一化小样本 `Tree-DPO`（`27` 对）回退至 `7/19` / `10–11/19` 的负向结果，并给出共享前缀梯度残差机制审计。
+* **闭环策略 SFT 与语义树分叉 RFT（`rl/`、`policy/`）**：构建 `4,534` 条防泄漏多应用轨迹（`M3 SFT`：`Dev 0/19 → 10/19 [52.63%]`，`Heldout-12 0/12 → 7/12 [58.33%, p=0.016]`）。V6（`v0.3.0`）实现多进程 SQLite 隔离并行采样（峰值显存 `17.87–18.32 GiB`）与动作语义树剪枝，剪除 **`69.14%`（`112/162`）** 单语义冗余节点并挽救 **`18/64`** 分叉轨迹；**`V6-RFT Ep2`** 将 Dev-19 提升至 **`12/19（63.16%）`**（`25` 步）与 **`14/19（73.68%）`**（`35` 步），并将一次性盲测 `Fresh-Holdout-14` 从 `4/14` 提升至 **`5/14（35.71%）`**。
+* **技能补齐 SFT、`Pass@4` 预筛与 PPO-Clip 在线 RLOO（`rl/`、`v0.4.0`）**：汇集 `7,172` 条多重防泄漏训练样本（`1,154` 条 V6 Pass 1+2 自采正样本 + `2,944` 条仅 Train 缺口专家轨迹 + `3,074` 条干净 `M3` 回放），验证从 `M3 Ep2` 重训 2 轮优于从 `V6-RFT Ep2` 续训 1 轮（Dev-19 `@35` **`15/19 [78.95%]`**、`46/55 [83.64%]` vs `11/19`、4 次循环熔断；原生删除子任务率 **`31.25% → 62.50%`**）。随后以 **`Pass@4`** 从 36 题中筛出 **`18` 道高方差题池**，通过双 LoRA **PPO-Clip 在线 RLOO（`ε=0.2`、`K3` KL `β=0.04`、跳过全通纯效率组）** 在 Dev-19 保持 `15/19` 并实现 `0` 重复滞留，并在程序化盲测 `v7_procedural_blind_20`（`n=20`）相对 `V7-SFT` **净收回 `+10.0 pp`（`2W/0L`）与最高子任务完成率 `31/61（50.82%，+16.39 pp）`**；同时如实保留 RLOO Round 1 `45.7×` KL 漂移（`0.00901 → 0.41157`）与 V6 小样本 `Tree-DPO` 回退分析。
 * **状态安全验证与过程奖励**：针对类别失衡提出样本级加权与无交叉项 `Adapter Soup` 融合，五分类安全测试 Macro-F1 由 `47.09%` 升至 **`68.77%`**（良性误报 **`0/265`**）；训练四分类 PRM（Macro-F1 **`81.04%`**），并将过程验证迁移至 OpenApps 实现有效进展步骤误报率 **`0.14%`**。
 * **单底座双 LoRA 路由与反馈控制**：在同一 `Qwen3-VL-8B` 底座上动态切换策略与验证适配器，结合 7 状态防误重试控制器实现受控多步任务 **`24/24`** 通过。
 * **`fastPE` 视觉算子重写与级联推理**：将非重叠 `Conv3d` Patch Embedding 重写为代数等价的 `F.linear`，分别在训练微批实现 **`5.75×`** 加速、在安全推理 P50 实现 **`50.8×`** 加速（置信度 BF16 级联回退达 **`24.12×`** 且高危劫持零漏报）。
@@ -58,11 +58,11 @@
 
 ```mermaid
 flowchart LR
-    A["数据治理与防泄漏隔离"] --> B["Qwen3-VL 策略 LoRA SFT (M3)"]
+    A["数据治理与防泄漏防火墙"] --> B["Qwen3-VL 策略 LoRA SFT (M3 / V7)"]
     B --> C["动态微批并发 GUI 采样"]
-    C --> D["语义树分叉与 RFT / DPO"]
-    B --> E["双 LoRA 在线 RLOO 与过程验证"]
-    D --> E
+    C --> D["语义树分叉与 Pass@4 难易筛题"]
+    D --> E["双 LoRA PPO-Clip 在线 RLOO 与过程验证"]
+    B --> E
     E --> F["统计检验与评测审计"]
 
     G["视觉 Patch 算子重写<br/>Conv3d → F.linear (fastPE)"] -.->|"训练 5.75x / 推理 50.8x"| B
@@ -75,9 +75,11 @@ flowchart LR
 
 | 评测任务 / 模块 | 基线 | 本仓库方案 | 评测范围与必要限定说明 |
 | --- | --- | --- | --- |
-| **OpenApps Dev（`n=19`）** | `10/19`（`M3 SFT`，子任务 `37/55`） | **`12/19`（`63.16%`，`V6-RFT Ep2`）** | 官方子任务 `40/55`，vs `M3` `2W/0L`（`p=0.5`）；`RLOO R1` 子任务最高 `42/55`（`11/19`，`389` 步）；`M0` 为 `0/19` |
-| **OpenApps Heldout-12（`n=12`）** | `0/12`（`0.00%`，`M0`） | **`7/12`（`58.33%`，`M3 SFT`）** | V5 一次性冻结评测（零调参），vs `M0` `p=0.016` |
-| **OpenApps Fresh-Holdout-14（`n=14`）** | `4/14`（`28.57%`，`M3 SFT`） | **`5/14`（`35.71%`，`V6-RFT Ep2`）** | V6 一次性新盲测（`seed=919`），`1W/0L`（`p=1.0`，未达统计显著）；仅公开聚合统计 |
+| **OpenApps Dev（`n=19, @25`）** | `10/19`（`M3 SFT`，子任务 `37/55`） | **`12/19`（`63.16%`，`V6-RFT Ep2`）** | 官方子任务 `40/55`，vs `M3` `2W/0L`（`p=0.5`）；V6 `RLOO R1` 子任务 `42/55`（`11/19`，`389` 步）；`M0` 为 `0/19` |
+| **OpenApps Dev（`n=19, @35`）** | `14/19`（`V6-RFT Ep2`，`41/55`） | **`15/19`（`78.95%`，`V7 PPO-RLOO R0`）** | 子任务 **`46/55`（`83.64%`）**，`0` 重复滞留，vs `V6-RFT` `1W/0L`（`p=1.0`，未达显著）；原生删除子任务 `31.25% → 62.50%`（Dev 锚点） |
+| **OpenApps Heldout-12（`n=12, @25`）** | `0/12`（`0.00%`，`M0`） | **`7/12`（`58.33%`，`M3 SFT`）** | V5 一次性冻结评测（零调参），vs `M0` `p=0.016` |
+| **OpenApps Fresh-Holdout-14（`n=14, @25`）** | `4/14`（`28.57%`，`M3 SFT`） | **`5/14`（`35.71%`，`V6-RFT Ep2`）** | V6 一次性新盲测（`seed=919`），`1W/0L`（`p=1.0`，未达统计显著）；仅公开聚合统计 |
+| **Procedural Blind-20（`n=20, @35`）** | `5/20`（`V6-RFT`，`28/61`）/ `3/20`（`V7-SFT`，`21/61`） | **`5/20`（`25.00%`，`V7 PPO-RLOO R0`）** | 子任务最高 **`31/61（50.82%）`**；vs `V7-SFT` `+10.0 pp`（`2W/0L`，`p=0.5`）；解耦程序化 OOD（`seed=923`，非显著） |
 | **语义树分叉去重（`n=162` 探测）** | 朴素同控件抖动分叉占 `73.3%` | **剪枝 `69.14%`（`112/162`）** | `50` 节点真分叉并挽救 `18/64` 轨迹；收益来自 `RFT+回放` 联合训练（`Tree-DPO` 回退，见 [局限说明](docs/LIMITATIONS.md)） |
 | **RSWT 五分类安全测试（`n=966`）** | `47.09%` Macro-F1 | **`68.77%` Macro-F1** | 无交叉项 `Adapter Soup` 融合；良性误报 **`0/265`** |
 | **OpenApps 过程验证（`n=936`）** | 零样本 `66%–90%` 误报 | **`0.14%` 有效进展误报** | 仅指有效进展步骤误报率；语义错类召回偏低（`7.5%`）且在线三臂未提点（见 [局限说明](docs/LIMITATIONS.md)） |
@@ -100,6 +102,7 @@ python -B tools/audit_repo.py                  # 隐私与防泄漏合规检查
 python -B -m pytest -p no:cacheprovider -v     # 运行 CPU 单元测试套件
 python -B -m eval.v5_recompute                 # 从 results/ 复算 V5 全部置信区间、McNemar p 与 F1
 python -B -m eval.v6_recompute                 # 复算 V6 RL、语义树分叉与 Fresh-Holdout-14 指标
+python -B -m eval.v7_recompute                 # 复算 V7 SFT、Pass@4 筛题、PPO-RLOO 与 Blind-20 指标
 ```
 
 > 完整 GPU 训练、双 LoRA 服务与在线 OpenApps 评测依赖本地 `Qwen/Qwen3-VL-8B-Instruct` 权重（`pip install ".[all]"`）及外部 Playwright + BrowserGym + OpenApps 环境，详细命令见 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md)。
@@ -108,8 +111,8 @@ python -B -m eval.v6_recompute                 # 复算 V6 RL、语义树分叉�
 
 ## 文档导航
 
-- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md)：完整 V5/V6 轮次与算法消融表（SFT、语义树分叉 RFT/DPO、在线 RLOO）、`Fresh-Holdout-14` 盲测对照、Dev-936 混淆矩阵、`fastPE` 数值对齐与 GPU 启动命令。
-- [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md)：长度归一化 DPO 共享前缀梯度残差机制审计、在线 RLOO 易题池效率偏差、RFT 联合训练边界、`batch=1` 类别权重抵消、在线 Verifier 未涨点与小样本 Wilson 区间。
-- [`results/`](results/)：由 [`eval/v5_recompute.py`](eval/v5_recompute.py) 与 [`eval/v6_recompute.py`](eval/v6_recompute.py) 直接校验的匿名化实验结果 JSON。
+- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md)：完整 V5/V6/V7 轮次与算法消融表（SFT、语义树分叉 RFT/DPO、`Pass@4` 筛题与 PPO-Clip 在线 RLOO）、`Fresh-Holdout-14` 与 `Blind-20` 对照、Dev-936 混淆矩阵、`fastPE` 数值对齐与 GPU 启动命令。
+- [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md)：V7 累计轮次过拟合与 Round 1 KL 漂移排障、长度归一化 DPO 共享前缀梯度残差机制审计、`batch=1` 类别权重抵消、在线 Verifier 未涨点与小样本 Wilson 区间。
+- [`results/`](results/)：由 [`eval/v5_recompute.py`](eval/v5_recompute.py)、[`eval/v6_recompute.py`](eval/v6_recompute.py) 与 [`eval/v7_recompute.py`](eval/v7_recompute.py) 直接校验的匿名化实验结果 JSON。
 
 **开源协议：** 代码采用 Apache-2.0（[`LICENSE`](LICENSE)），权重与界面截图不随仓分发；OpenApps 环境遵循 CC BY-NC 4.0。

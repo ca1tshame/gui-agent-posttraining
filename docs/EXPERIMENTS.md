@@ -1,6 +1,6 @@
 # Experiments & Full Ablation Records
 
-> Complete benchmark tables, training configurations, and statistical verification records backed by [`results/`](../results/), [`eval/v5_recompute.py`](../eval/v5_recompute.py), and [`eval/v6_recompute.py`](../eval/v6_recompute.py).
+> Complete benchmark tables, training configurations, and statistical verification records backed by [`results/`](../results/), [`eval/v5_recompute.py`](../eval/v5_recompute.py), [`eval/v6_recompute.py`](../eval/v6_recompute.py), and [`eval/v7_recompute.py`](../eval/v7_recompute.py).
 
 ---
 
@@ -124,7 +124,53 @@ Locked exclusively by Dev-19 selection, `V6-RFT Ep2` was compared once against `
 
 ---
 
-## 6. Full GPU Training, Serving & Demo Recording Commands
+## 6. V7 Skill-Gap SFT, `Pass@4` Difficulty Screening & PPO-Clipped Online RLOO (`results/v7_rl_summary.json`)
+
+To directly target the zero-support deletion/replanning and 4-subtask capabilities missed at `max_steps=25` in V6, V7 freezes a decoupled procedural OOD benchmark (`v7_procedural_blind_20`, `20` tasks, `61` subtasks, `seed=923`, `max_steps=35`) **before** any V7 Train-only data collection or training. On Dev-19, the `6` native deletion tasks (`dev_native_deletion`) are reported strictly as a dev generalization anchor rather than independent blind evidence.
+
+### Dataset Assembly, Firewall & SFT Initialization Comparison
+
+- **Audited V7 SFT Dataset (`7,172` rows)**: `1,154` V6 Pass 1+2 self-generated positive rows + `2,944` audited V7 Train-only skill-gap expert rows (`126` verified passing episodes: `54` official Train pool + `72` synthetic Train gap; `3` failed episodes dropped) + `3,074` clean `M3` replay rows (`left_click: 3,881`, `scroll: 1,769`, `type: 1,384`, `key: 138`).
+- **Multi-Level Leakage Firewall (`rl.pool_screener.assert_v7_dataset_firewall`)**: Verified `task_id_overlap = 0`, `component_overlap = 0`, `goal_overlap = 0`, `img_goal_pair_overlap = 0` against Dev-19, Heldout-12, Fresh-Holdout-14, and `v7_procedural_blind_20` (transparently noting `1,502` exact blank-UI start-screen PNG SHA matches with Dev under disjoint goals).
+- **Initialization Control (`M3 Ep2` vs `V6-RFT Ep2`)**: Training fresh for `2` Epochs from `M3 Ep2` (`898` steps, `lr=2e-5`, `30.07 GiB` peak VRAM) reached **`15/19` (`78.95%`)** and **`46/55` (`83.64%`)** subtasks on Dev-19 `@35`, whereas continuing `1` Epoch from `V6-RFT Ep2` (`449` steps, `lr=1.5e-5`) dropped to **`11/19` (`57.89%`)** with `4` deterministic cycle fuses due to cumulative-epoch overfitting.
+
+### Dev-19 Dual-Budget Ablation (`max_steps=25` vs `max_steps=35`, `seed=911`)
+
+| Checkpoint / Method | Budget | Whole-Task Pass | Wilson 95% CI | Subtasks (`n=55`) | `dev_native_deletion` (`6` tasks, Dev Anchor) | `dev_4subtask` (`3` tasks) | Mean Steps / Repeats |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | --- |
+| `v6_rft_ep2` (V6 reference) | 25 | `12/19` (`63.16%`) | `[0.4104, 0.8085]` | `40/55` (`72.73%`) | — | — | `21.42` / `0` |
+| `v7_sft_m3_ep2` (`BEST_V7_SFT`) | 25 | `11/19` (`57.89%`) | `[0.3628, 0.7686]` | `41/55` (`74.55%`) | `2/6` (`7/16 = 43.75%`) | `0/3` (`8/12`) | `21.79` / `0` |
+| `v7_sft_from_rft_ep1` (control) | 25 | `9/19` (`47.37%`) | `[0.2733, 0.6829]` | `38/55` (`69.09%`) | `1/6` (`7/16 = 43.75%`) | `0/3` (`7/12`) | `21.00` / `4` |
+| `v7_rloo_r0` (`BEST_V7_RLOO`) | 25 | `11/19` (`57.89%`) | `[0.3628, 0.7686]` | `41/55` (`74.55%`) | `2/6` (`7/16 = 43.75%`) | `0/3` (`8/12`) | `21.32` / `0` |
+| `v6_rft_ep2_dev_s35` (matched base) | 35 | `14/19` (`73.68%`) | `[0.5121, 0.8819]` | `41/55` (`74.55%`) | `2/6` (`5/16 = 31.25%`) | `2/3` (`9/12`) | `24.37` / `0` |
+| `v7_sft_m3_ep1_dev_s35` | 35 | `12/19` (`63.16%`) | `[0.4104, 0.8085]` | `39/55` (`70.91%`) | `2/6` (`8/16 = 50.00%`) | `2/3` (`9/12`) | `25.79` / `3` |
+| `v7_sft_m3_ep2_dev_s35` (`BEST_V7_SFT`) | 35 | **`15/19` (`78.95%`)** | `[0.5667, 0.9149]` | **`46/55` (`83.64%`)** | **`3/6` (`10/16 = 62.50%`)** | `2/3` (`9/12`) | `24.26` / `1` |
+| `v7_sft_rft_ep1_dev_s35` (control) | 35 | `11/19` (`57.89%`) | `[0.3628, 0.7686]` | `42/55` (`76.36%`) | `0/6` (`6/16 = 37.50%`) | `2/3` (`11/12`) | `24.58` / `6` |
+| **`v7_rloo_r0_dev_s35` (`BEST_V7_RLOO`)** | **35** | **`15/19` (`78.95%`)** | **`[0.5667, 0.9149]`** | **`46/55` (`83.64%`)** | **`3/6` (`10/16 = 62.50%`)** | `2/3` (`9/12`) | `24.42` / **`0`** |
+| `v7_rloo_r1_dev_s35` (KL drift) | 35 | `11/19` (`57.89%`) | `[0.3628, 0.7686]` | `39/55` (`70.91%`) | `1/6` (`7/16 = 43.75%`) | `2/3` (`9/12`) | `26.26` / `4` |
+
+### `Pass@4` Pool Screening & PPO-Clipped Online RLOO (`rl.pool_screener`, `rl.train_ppo_rloo`)
+
+- **`Pass@4` Screening (`36` Train tasks, `T=0.8, max_steps=35`)**: Filtered out `16` easy tasks (`>75%` pass) and `2` zero-variance `0%` tasks, locking an **`18`-task high-variance pool** (`9` `medium_hard_band` in `[0.25, 0.75]` + `9` `subtask_var_only`).
+- **Round 0 (`BEST_V7_RLOO`, `clip_eps=0.2, kl_beta=0.04, ppo_epochs=2, lr=1.5e-5, gps=3, mbs=4`)**: Across `48` rollouts (`45.83%` pass rate), skipped `4` zero-variance groups and `1` all-passing pure-efficiency-variance group (`7/12` active groups = `28` trajectories, `6` optimizer steps, `22.98 GiB` peak VRAM). Maintained `mean_ratio = 1.00019`, `clip_frac = 0.00341`, and low `mean_kl = 0.00901`, preserving `15/19` Dev-19 while eliminating repeats (`1 → 0`).
+- **Round 1 (Gated Out by Dev-19)**: Dynamic all-pass exclusion removed `3` solved tasks; across `48` rollouts (`31.25%` pass rate, `10/12` active groups, `8` opt steps), KL surged `45.68×` to `mean_kl = 0.41157` (`max_kl = 611.74`, `grad_norm = 1.1509`), dropping Dev-19 back to `11/19`.
+
+### One-Shot 3-Arm Blind Comparison on `v7_procedural_blind_20` (`n=20, 61` subtasks, `seed=923, max_steps=35`)
+
+| Arm (`v7_procedural_blind_20`) | Whole-Task Pass | Wilson 95% CI (`n=20`) | Subtasks (`n=61`) | `four_subtask` (`6` tasks) | `delete_todo_and_notify` (`1` task) | `regression_guard` (`6` tasks) | Mean Steps / Repeats |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | --- |
+| `v6_rft_ep2_blind20_s35` | `5/20` (`25.00%`) | `[0.1119, 0.4687]` | `28/61` (`45.90%`) | `2/6` (`13/24 = 54.17%`) | `0/1` (`0/3`) | `3/6` (`9/14 = 64.29%`) | `25.00` / `21` |
+| `v7_best_sft_blind20_s35` | `3/20` (`15.00%`) | `[0.0524, 0.3604]` | `21/61` (`34.43%`) | `1/6` (`8/24 = 33.33%`) | **`1/1` (`3/3 = 100%`)** | `1/6` (`3/14 = 21.43%`) | `27.85` / `13` |
+| **`v7_best_rloo_blind20_s35` (R0)** | **`5/20` (`25.00%`)** | `[0.1119, 0.4687]` | **`31/61` (`50.82%`)** | **`2/6` (`15/24 = 62.50%`)** | **`1/1` (`3/3 = 100%`)** | `2/6` (`6/14 = 42.86%`) | `27.00` / `14` |
+
+- **Paired Exact Two-Sided McNemar (`Blind-20`)**:
+  - `BEST_V7_SFT` vs `V6-RFT Ep2`: `-10.0 pp` (`2W/4L`, `p=0.6875`).
+  - `BEST_V7_RLOO` vs `BEST_V7_SFT`: `+10.0 pp` (`2W/0L`, `both_pass=3`, `both_fail=15`, `p=0.50`) and `+16.39 pp` subtasks (`21/61 → 31/61`).
+  - `BEST_V7_RLOO` vs `V6-RFT Ep2`: `0.0 pp` whole-task (`2W/2L`, `both_pass=3`, `both_fail=13`, `p=1.0`) with `+4.92 pp` subtasks (`28/61 → 31/61`). Remaining procedural OOD deletion categories (`remove_event`, `remove_landmark`, `delete_contact`) stay at `0%` whole-task pass due to `unfocused_typing` and confirmation modals (see [Limitations](LIMITATIONS.md)).
+
+---
+
+## 7. Full GPU Training, Serving & Demo Recording Commands
 
 Requires local `Qwen/Qwen3-VL-8B-Instruct` weights, `pip install ".[all]"`, and an external Playwright + BrowserGym + OpenApps setup:
 
@@ -166,7 +212,17 @@ python -B -m rl.train_online_rloo --rollouts-dir runs/rl_v6/online_rloo/round_0 
   --ref-adapter runs/rl_v6/checkpoints/v6_rft/adapter_epoch_2 \
   --out-adapter runs/rl_v6/checkpoints/v6_rloo_r0 --temperature 0.8 --kl-beta 0.03
 
-# 5. Assemble a verified, sanitized rollout GIF from any successful Dev episode
+# 5. V7 Pass@4 Difficulty Screening & PPO-Clipped Online RLOO
+python -B -m rl.pool_screener --rollouts-dir runs/rl_v7/passk_screen \
+  --out-json runs/rl_v7/v7_rloo_screened_pool.json
+python -B -m rl.train_ppo_rloo --rollouts-dir runs/rl_v7/rloo_round0 \
+  --model-path /path/to/Qwen3-VL-8B-Instruct --prompt-config /path/to/prompt_cfg.json \
+  --policy-adapter runs/rl_v7/checkpoints/v7_sft_m3/adapter_epoch_2 \
+  --ref-adapter runs/rl_v7/checkpoints/v7_sft_m3/adapter_epoch_2 \
+  --out-adapter runs/rl_v7/checkpoints/v7_rloo_r0 --temperature 0.8 \
+  --max-steps 35 --clip-eps 0.2 --kl-beta 0.04 --ppo-epochs 2
+
+# 6. Assemble a verified, sanitized rollout GIF from any successful Dev episode
 python -B tools/record_openapps_gif.py \
   --episode runs/eval_demo/dev_demo/episodes/<TASK_ID>.json \
   --frames-dir runs/eval_demo/dev_demo/frames/<TASK_ID> \

@@ -1,0 +1,1066 @@
+{
+  "benchmark": "V7 Skill-Gap SFT, Pass@4 Difficulty Screening & PPO-Clipped Online RLOO (Qwen3-VL-8B-Instruct, 1024x576 dark/desktop)",
+  "task_names_withheld": true,
+  "per_task_vectors_withheld": true,
+  "isolation_note": "Real OpenApps and procedural blind task identifiers, task pools, and per-task success/subtask vectors are withheld to avoid combinatorial re-identification. Verified aggregate metrics, category totals, breakdown counts, and paired 2x2 contingency tables enable exact recomputation in eval/v7_recompute.py.",
+  "methodological_notes": {
+    "dev_native_deletion_anchor": "Dev-19 native deletion tasks (n=6) serve strictly as a dev generalization anchor for V7 skill-gap training, never as independent blind proof.",
+    "v7_procedural_blind_20_scope": "v7_procedural_blind_20 (n=20, seed=923, max_steps=35) is a frozen synthetic/procedural OOD benchmark decoupled in entities, parameters, task combinations, phrasing, and subtask order before V7 data collection/training; it is not the official longer_horizon.yaml split.",
+    "statistical_power": "Both Dev-19 (n=19) and Blind-20 (n=20) are small-sample benchmarks with wide Wilson 95% CIs; all paired McNemar differences (p >= 0.50) are directional rather than statistically significant."
+  },
+  "stage0_procedural_blind_freeze": {
+    "n_tasks": 20,
+    "n_subtasks": 61,
+    "seed": 923,
+    "max_steps": 35,
+    "freeze_sha256": "982f68760f0ce4250e25d711a294452848d7efd9dd5d0bbc41438afa5deda7c5"
+  },
+  "stage1_dataset_and_firewall": {
+    "plan_tasks_n": 45,
+    "plan_sha256": "a6a449bec1004c497772e3e86200889749691f49e1ecaeb7c6d25ff4ea32bdc6",
+    "dataset_sha256": "eebd6d61632202b240952d6062f81afd80fed3ccfce25b21b119f42402c3bef4",
+    "total_rows": 7172,
+    "v6_self_rows": 1154,
+    "v7_expert_rows": 2944,
+    "m3_replay_rows": 3074,
+    "v7_expert_episodes_passed_by_origin": {
+      "v7_official_train_pool": 54,
+      "v7_synthetic_train_gap": 72
+    },
+    "v7_expert_episodes_failed_by_origin": {
+      "v7_official_train_pool": 3
+    },
+    "action_dist": {
+      "left_click": 3881,
+      "scroll": 1769,
+      "type": 1384,
+      "key": 138
+    },
+    "overlap_checks": {
+      "task_id_overlap": 0,
+      "component_overlap": 0,
+      "goal_overlap": 0,
+      "img_goal_pair_overlap": 0
+    },
+    "blank_ui_sha_hits_with_dev_note": 1502,
+    "leakage_checks_passed": true
+  },
+  "stage2_sft_training": {
+    "v7_sft_m3": {
+      "run_name": "v7_sft_m3",
+      "init_adapter_tag": "m3_ep2",
+      "epochs": 2,
+      "lr": 2e-05,
+      "micro_batch_size": 8,
+      "grad_accum": 2,
+      "n_train_rows": 7172,
+      "optimizer_steps": 898,
+      "dev_evals": [
+        {
+          "epoch": 0,
+          "step": 0,
+          "dev_nll_loss": 0.03339
+        },
+        {
+          "epoch": 1,
+          "step": 449,
+          "dev_nll_loss": 0.02545
+        },
+        {
+          "epoch": 2,
+          "step": 898,
+          "dev_nll_loss": 0.02825
+        }
+      ],
+      "epoch_1_adapter_sha256": "0ab7d4332be0df60beadd26f202cf3d7ff8f35ca800878f8b763ecbfa747c2d3",
+      "final_adapter_sha256": "a56e19890f90440f2539cd8b1121553aa40e957454afe24a715af425ee3c1957",
+      "gpu_seconds": 10981.29,
+      "peak_vram_gb": 30.068
+    },
+    "v7_sft_from_rft": {
+      "run_name": "v7_sft_from_rft",
+      "init_adapter_tag": "v6_rft_ep2",
+      "epochs": 1,
+      "lr": 1.5e-05,
+      "micro_batch_size": 8,
+      "grad_accum": 2,
+      "n_train_rows": 7172,
+      "optimizer_steps": 449,
+      "dev_evals": [
+        {
+          "epoch": 0,
+          "step": 0,
+          "dev_nll_loss": 0.0323
+        },
+        {
+          "epoch": 1,
+          "step": 449,
+          "dev_nll_loss": 0.02417
+        }
+      ],
+      "final_adapter_sha256": "a19d813d6cdf9da2ccd650595ebcd6147b8c407f49060c243dbbe7b128c203f9",
+      "gpu_seconds": 5461.02,
+      "peak_vram_gb": 30.068
+    }
+  },
+  "stage3_pass4_screen": {
+    "k": 4,
+    "temperature": 0.8,
+    "max_steps": 35,
+    "n_screened": 36,
+    "band_counts": {
+      "too_easy_gt75": 16,
+      "subtask_var_only": 9,
+      "medium_hard_band": 9,
+      "zero_var_hard": 2
+    },
+    "n_rloo_pool": 18,
+    "pool_sha256": "2be27b3fd8ae19c0088325e40c62ff5fe672467cb9f30c61630ac7c5afcbe2f7"
+  },
+  "stage4_ppo_rloo": {
+    "init_and_ref_adapter_tag": "v7_sft_m3_ep2",
+    "selected_best_round": "round_0",
+    "config": {
+      "temperature": 0.8,
+      "top_p": 1.0,
+      "top_k": 0,
+      "g": 4,
+      "n_tasks_per_round": 12,
+      "max_steps": 35,
+      "clip_eps": 0.2,
+      "kl_beta": 0.04,
+      "lr": 1.5e-05,
+      "groups_per_step": 3,
+      "ppo_epochs": 2,
+      "micro_batch_size": 4
+    },
+    "rounds": {
+      "round_0": {
+        "n_rollouts": 48,
+        "excluded_all_pass_count": 0,
+        "rollout_elapsed_s": 1102.53,
+        "status": "RLOO_PPO_UPDATED",
+        "clip_eps": 0.2,
+        "ppo_epochs": 2,
+        "total_task_groups": 12,
+        "skipped_zero_var_groups": 4,
+        "skipped_all_pass_eff_groups": 1,
+        "active_groups": 7,
+        "active_trajectories": 28,
+        "groups_per_step": 3,
+        "n_opt_steps": 6,
+        "mean_reward": 0.548,
+        "pass_rate_rollouts": 0.4583,
+        "mean_subtask_rate_rollouts": 0.7066,
+        "mean_pg_loss": 0.03681,
+        "mean_ratio": 1.00019,
+        "max_ratio": 11.20011,
+        "clip_frac": 0.00341,
+        "mean_kl": 0.00901,
+        "max_kl": 5.38507,
+        "grad_norm": 0.08,
+        "max_grad_norm": 0.1601,
+        "out_adapter_sha256": "777d52915416be79eb72aab3c7bf4575808463a0e90279e9c97a3cb7f59e8e19",
+        "gpu_seconds": 1162.52,
+        "peak_vram_gb": 22.976
+      },
+      "round_1": {
+        "n_rollouts": 48,
+        "excluded_all_pass_count": 3,
+        "rollout_elapsed_s": 1172.84,
+        "status": "RLOO_PPO_UPDATED",
+        "clip_eps": 0.2,
+        "ppo_epochs": 2,
+        "total_task_groups": 12,
+        "skipped_zero_var_groups": 2,
+        "skipped_all_pass_eff_groups": 0,
+        "active_groups": 10,
+        "active_trajectories": 40,
+        "groups_per_step": 3,
+        "n_opt_steps": 8,
+        "mean_reward": 0.3895,
+        "pass_rate_rollouts": 0.3125,
+        "mean_subtask_rate_rollouts": 0.5278,
+        "mean_pg_loss": 0.02893,
+        "mean_ratio": 0.99962,
+        "max_ratio": 11.04848,
+        "clip_frac": 0.00365,
+        "mean_kl": 0.41157,
+        "max_kl": 611.73724,
+        "grad_norm": 1.1509,
+        "max_grad_norm": 4.6433,
+        "out_adapter_sha256": "6f5392d689334ee80592d3317e4e531d0975c7a299729f3f210d9b5269fa876e",
+        "gpu_seconds": 2218.36,
+        "peak_vram_gb": 22.926
+      }
+    }
+  },
+  "dev_19_s35": {
+    "benchmark": "OpenApps frozen Dev split at max_steps=35 (19 composite tasks, 55 official subtasks, dark/desktop 1024x576, seed=911)",
+    "task_names_withheld": true,
+    "per_task_vectors_withheld": true,
+    "selected_best_sft": "v7_sft_m3_ep2_dev_s35",
+    "selected_best_rloo": "v7_rloo_r0_dev_s35",
+    "runs": {
+      "v6_rft_ep2_dev_s35": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 14,
+          "success_rate": 0.7368,
+          "success_wilson_95_ci": [
+            0.5121,
+            0.8819
+          ],
+          "subtasks_passed": 41,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7455,
+          "macro_subtask_rate": 0.7763,
+          "mean_steps": 24.37,
+          "total_steps": 463,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 0,
+          "elapsed_s": 912.22,
+          "failure_mode_counts": {
+            "success": 14,
+            "unfocused_typing": 2,
+            "zero_progress_budget_exhausted": 2,
+            "partial_progress_budget_exhausted": 1
+          },
+          "status_counts": {
+            "env_terminated": 14,
+            "step_budget": 5
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 2,
+              "success_rate": 0.6667,
+              "subtasks_passed": 9,
+              "subtasks_total": 12,
+              "subtask_rate": 0.75
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 2,
+              "success_rate": 0.3333,
+              "subtasks_passed": 5,
+              "subtasks_total": 16,
+              "subtask_rate": 0.3125
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 10,
+              "success_rate": 1.0,
+              "subtasks_passed": 27,
+              "subtasks_total": 27,
+              "subtask_rate": 1.0
+            }
+          }
+        }
+      },
+      "v7_sft_m3_ep1_dev_s35": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 12,
+          "success_rate": 0.6316,
+          "success_wilson_95_ci": [
+            0.4104,
+            0.8085
+          ],
+          "subtasks_passed": 39,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7091,
+          "macro_subtask_rate": 0.6974,
+          "mean_steps": 25.79,
+          "total_steps": 490,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 3,
+          "elapsed_s": 1013.86,
+          "failure_mode_counts": {
+            "success": 12,
+            "unfocused_typing": 2,
+            "state_action_cycle_stuck": 3,
+            "zero_progress_budget_exhausted": 2
+          },
+          "status_counts": {
+            "env_terminated": 12,
+            "step_budget": 4,
+            "deterministic_cycle_fuse": 3
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 2,
+              "success_rate": 0.6667,
+              "subtasks_passed": 9,
+              "subtasks_total": 12,
+              "subtask_rate": 0.75
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 2,
+              "success_rate": 0.3333,
+              "subtasks_passed": 8,
+              "subtasks_total": 16,
+              "subtask_rate": 0.5
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 8,
+              "success_rate": 0.8,
+              "subtasks_passed": 22,
+              "subtasks_total": 27,
+              "subtask_rate": 0.8148
+            }
+          }
+        }
+      },
+      "v7_sft_m3_ep2_dev_s35": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 15,
+          "success_rate": 0.7895,
+          "success_wilson_95_ci": [
+            0.5667,
+            0.9149
+          ],
+          "subtasks_passed": 46,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.8364,
+          "macro_subtask_rate": 0.8465,
+          "mean_steps": 24.26,
+          "total_steps": 461,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 1,
+          "elapsed_s": 933.39,
+          "failure_mode_counts": {
+            "success": 15,
+            "state_action_cycle_stuck": 1,
+            "partial_progress_budget_exhausted": 1,
+            "zero_progress_budget_exhausted": 1,
+            "unfocused_typing": 1
+          },
+          "status_counts": {
+            "env_terminated": 15,
+            "deterministic_cycle_fuse": 1,
+            "step_budget": 3
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 2,
+              "success_rate": 0.6667,
+              "subtasks_passed": 9,
+              "subtasks_total": 12,
+              "subtask_rate": 0.75
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 3,
+              "success_rate": 0.5,
+              "subtasks_passed": 10,
+              "subtasks_total": 16,
+              "subtask_rate": 0.625
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 10,
+              "success_rate": 1.0,
+              "subtasks_passed": 27,
+              "subtasks_total": 27,
+              "subtask_rate": 1.0
+            }
+          }
+        }
+      },
+      "v7_sft_rft_ep1_dev_s35": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 11,
+          "success_rate": 0.5789,
+          "success_wilson_95_ci": [
+            0.3628,
+            0.7686
+          ],
+          "subtasks_passed": 42,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7636,
+          "macro_subtask_rate": 0.7456,
+          "mean_steps": 24.58,
+          "total_steps": 467,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 6,
+          "elapsed_s": 990.5,
+          "failure_mode_counts": {
+            "success": 11,
+            "state_action_cycle_stuck": 4,
+            "unfocused_typing": 2,
+            "partial_progress_budget_exhausted": 1,
+            "zero_progress_budget_exhausted": 1
+          },
+          "status_counts": {
+            "env_terminated": 11,
+            "deterministic_cycle_fuse": 4,
+            "step_budget": 4
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 2,
+              "success_rate": 0.6667,
+              "subtasks_passed": 11,
+              "subtasks_total": 12,
+              "subtask_rate": 0.9167
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 6,
+              "subtasks_total": 16,
+              "subtask_rate": 0.375
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 9,
+              "success_rate": 0.9,
+              "subtasks_passed": 25,
+              "subtasks_total": 27,
+              "subtask_rate": 0.9259
+            }
+          }
+        }
+      },
+      "v7_rloo_r0_dev_s35": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 15,
+          "success_rate": 0.7895,
+          "success_wilson_95_ci": [
+            0.5667,
+            0.9149
+          ],
+          "subtasks_passed": 46,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.8364,
+          "macro_subtask_rate": 0.8377,
+          "mean_steps": 24.42,
+          "total_steps": 464,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 0,
+          "elapsed_s": 934.47,
+          "failure_mode_counts": {
+            "success": 15,
+            "unfocused_typing": 2,
+            "zero_progress_budget_exhausted": 2
+          },
+          "status_counts": {
+            "env_terminated": 15,
+            "step_budget": 4
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 2,
+              "success_rate": 0.6667,
+              "subtasks_passed": 9,
+              "subtasks_total": 12,
+              "subtask_rate": 0.75
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 3,
+              "success_rate": 0.5,
+              "subtasks_passed": 10,
+              "subtasks_total": 16,
+              "subtask_rate": 0.625
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 10,
+              "success_rate": 1.0,
+              "subtasks_passed": 27,
+              "subtasks_total": 27,
+              "subtask_rate": 1.0
+            }
+          }
+        }
+      },
+      "v7_rloo_r1_dev_s35": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 11,
+          "success_rate": 0.5789,
+          "success_wilson_95_ci": [
+            0.3628,
+            0.7686
+          ],
+          "subtasks_passed": 39,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7091,
+          "macro_subtask_rate": 0.6798,
+          "mean_steps": 26.26,
+          "total_steps": 499,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 4,
+          "elapsed_s": 1078.94,
+          "failure_mode_counts": {
+            "success": 11,
+            "unfocused_typing": 3,
+            "state_action_cycle_stuck": 3,
+            "zero_progress_budget_exhausted": 2
+          },
+          "status_counts": {
+            "env_terminated": 11,
+            "step_budget": 5,
+            "deterministic_cycle_fuse": 3
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 2,
+              "success_rate": 0.6667,
+              "subtasks_passed": 9,
+              "subtasks_total": 12,
+              "subtask_rate": 0.75
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 1,
+              "success_rate": 0.1667,
+              "subtasks_passed": 7,
+              "subtasks_total": 16,
+              "subtask_rate": 0.4375
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 8,
+              "success_rate": 0.8,
+              "subtasks_passed": 23,
+              "subtasks_total": 27,
+              "subtask_rate": 0.8519
+            }
+          }
+        }
+      }
+    },
+    "paired_comparisons": {
+      "v6_rft_ep2_vs_best_v7_sft": {
+        "arm_a": "v6_rft_ep2_dev_s35",
+        "arm_b": "v7_sft_m3_ep2_dev_s35",
+        "n_wins": 1,
+        "n_losses": 0,
+        "n_both_pass": 14,
+        "n_both_fail": 4,
+        "exact_mcnemar_two_sided_p": 1.0
+      },
+      "v6_rft_ep2_vs_best_v7_rloo": {
+        "arm_a": "v6_rft_ep2_dev_s35",
+        "arm_b": "v7_rloo_r0_dev_s35",
+        "n_wins": 1,
+        "n_losses": 0,
+        "n_both_pass": 14,
+        "n_both_fail": 4,
+        "exact_mcnemar_two_sided_p": 1.0
+      },
+      "best_v7_sft_vs_best_v7_rloo": {
+        "arm_a": "v7_sft_m3_ep2_dev_s35",
+        "arm_b": "v7_rloo_r0_dev_s35",
+        "n_wins": 0,
+        "n_losses": 0,
+        "n_both_pass": 15,
+        "n_both_fail": 4,
+        "exact_mcnemar_two_sided_p": 1.0
+      }
+    }
+  },
+  "dev_19_s25": {
+    "benchmark": "OpenApps frozen Dev split at max_steps=25 for budget comparison (19 composite tasks, 55 official subtasks, dark/desktop 1024x576, seed=911)",
+    "task_names_withheld": true,
+    "per_task_vectors_withheld": true,
+    "runs": {
+      "v6_rft_ep2_dev_s25_ref": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 12,
+          "success_rate": 0.6316,
+          "success_wilson_95_ci": [
+            0.4104,
+            0.8085
+          ],
+          "subtasks_passed": 40,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7273,
+          "macro_subtask_rate": 0.7632,
+          "mean_steps": 21.42,
+          "total_steps": 407,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 0,
+          "elapsed_s": 1190.55,
+          "failure_mode_counts": {
+            "success": 12,
+            "zero_progress_budget_exhausted": 3,
+            "partial_progress_budget_exhausted": 4
+          },
+          "status_counts": {
+            "env_terminated": 12,
+            "step_budget": 7
+          }
+        }
+      },
+      "v7_sft_m3_ep2_dev_s25": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 11,
+          "success_rate": 0.5789,
+          "success_wilson_95_ci": [
+            0.3628,
+            0.7686
+          ],
+          "subtasks_passed": 41,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7455,
+          "macro_subtask_rate": 0.7632,
+          "mean_steps": 21.79,
+          "total_steps": 414,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 0,
+          "elapsed_s": 864.27,
+          "failure_mode_counts": {
+            "success": 11,
+            "unfocused_typing": 6,
+            "zero_progress_budget_exhausted": 2
+          },
+          "status_counts": {
+            "env_terminated": 11,
+            "step_budget": 8
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 8,
+              "subtasks_total": 12,
+              "subtask_rate": 0.6667
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 2,
+              "success_rate": 0.3333,
+              "subtasks_passed": 7,
+              "subtasks_total": 16,
+              "subtask_rate": 0.4375
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 9,
+              "success_rate": 0.9,
+              "subtasks_passed": 26,
+              "subtasks_total": 27,
+              "subtask_rate": 0.963
+            }
+          }
+        }
+      },
+      "v7_sft_rft_ep1_dev_s25": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 9,
+          "success_rate": 0.4737,
+          "success_wilson_95_ci": [
+            0.2733,
+            0.6829
+          ],
+          "subtasks_passed": 38,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.6909,
+          "macro_subtask_rate": 0.7018,
+          "mean_steps": 21.0,
+          "total_steps": 399,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 4,
+          "elapsed_s": 851.84,
+          "failure_mode_counts": {
+            "success": 9,
+            "state_action_cycle_stuck": 2,
+            "unfocused_typing": 6,
+            "zero_progress_budget_exhausted": 2
+          },
+          "status_counts": {
+            "env_terminated": 9,
+            "deterministic_cycle_fuse": 2,
+            "step_budget": 8
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 7,
+              "subtasks_total": 12,
+              "subtask_rate": 0.5833
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 1,
+              "success_rate": 0.1667,
+              "subtasks_passed": 7,
+              "subtasks_total": 16,
+              "subtask_rate": 0.4375
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 8,
+              "success_rate": 0.8,
+              "subtasks_passed": 24,
+              "subtasks_total": 27,
+              "subtask_rate": 0.8889
+            }
+          }
+        }
+      },
+      "v7_best_rloo_dev_s25": {
+        "reported": {
+          "n_tasks": 19,
+          "n_success": 11,
+          "success_rate": 0.5789,
+          "success_wilson_95_ci": [
+            0.3628,
+            0.7686
+          ],
+          "subtasks_passed": 41,
+          "subtasks_total": 55,
+          "micro_subtask_rate": 0.7455,
+          "macro_subtask_rate": 0.7632,
+          "mean_steps": 21.32,
+          "total_steps": 405,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 0,
+          "elapsed_s": 839.64,
+          "failure_mode_counts": {
+            "success": 11,
+            "unfocused_typing": 6,
+            "zero_progress_budget_exhausted": 2
+          },
+          "status_counts": {
+            "env_terminated": 11,
+            "step_budget": 8
+          },
+          "by_category": {
+            "dev_4subtask": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 8,
+              "subtasks_total": 12,
+              "subtask_rate": 0.6667
+            },
+            "dev_native_deletion": {
+              "n_tasks": 6,
+              "n_success": 2,
+              "success_rate": 0.3333,
+              "subtasks_passed": 7,
+              "subtasks_total": 16,
+              "subtask_rate": 0.4375
+            },
+            "dev_standard": {
+              "n_tasks": 10,
+              "n_success": 9,
+              "success_rate": 0.9,
+              "subtasks_passed": 26,
+              "subtasks_total": 27,
+              "subtask_rate": 0.963
+            }
+          }
+        }
+      }
+    }
+  },
+  "procedural_blind_20_s35": {
+    "benchmark": "One-shot frozen V7 procedural OOD blind split (20 tasks, 61 subtasks, dark/desktop 1024x576, seed=923, max_steps=35)",
+    "task_names_withheld": true,
+    "per_task_vectors_withheld": true,
+    "runs": {
+      "v6_rft_ep2_blind20_s35": {
+        "reported": {
+          "n_tasks": 20,
+          "n_success": 5,
+          "success_rate": 0.25,
+          "success_wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "subtasks_passed": 28,
+          "subtasks_total": 61,
+          "micro_subtask_rate": 0.459,
+          "macro_subtask_rate": 0.4542,
+          "mean_steps": 25.0,
+          "total_steps": 500,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 21,
+          "elapsed_s": 1049.71,
+          "failure_mode_counts": {
+            "scroll_loop_stuck": 4,
+            "state_action_cycle_stuck": 7,
+            "partial_progress_budget_exhausted": 1,
+            "unfocused_typing": 3,
+            "success": 5
+          },
+          "status_counts": {
+            "repeated_action_fuse": 4,
+            "deterministic_cycle_fuse": 7,
+            "step_budget": 4,
+            "env_terminated": 5
+          },
+          "by_category": {
+            "delete_contact": {
+              "n_tasks": 1,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 0,
+              "subtasks_total": 3,
+              "subtask_rate": 0.0
+            },
+            "delete_todo_and_notify": {
+              "n_tasks": 1,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 0,
+              "subtasks_total": 3,
+              "subtask_rate": 0.0
+            },
+            "four_subtask": {
+              "n_tasks": 6,
+              "n_success": 2,
+              "success_rate": 0.3333,
+              "subtasks_passed": 13,
+              "subtasks_total": 24,
+              "subtask_rate": 0.5417
+            },
+            "regression_guard": {
+              "n_tasks": 6,
+              "n_success": 3,
+              "success_rate": 0.5,
+              "subtasks_passed": 9,
+              "subtasks_total": 14,
+              "subtask_rate": 0.6429
+            },
+            "remove_event": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 3,
+              "subtasks_total": 8,
+              "subtask_rate": 0.375
+            },
+            "remove_landmark": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 3,
+              "subtasks_total": 9,
+              "subtask_rate": 0.3333
+            }
+          }
+        }
+      },
+      "v7_best_sft_blind20_s35": {
+        "reported": {
+          "n_tasks": 20,
+          "n_success": 3,
+          "success_rate": 0.15,
+          "success_wilson_95_ci": [
+            0.0524,
+            0.3604
+          ],
+          "subtasks_passed": 21,
+          "subtasks_total": 61,
+          "micro_subtask_rate": 0.3443,
+          "macro_subtask_rate": 0.35,
+          "mean_steps": 27.85,
+          "total_steps": 557,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 13,
+          "elapsed_s": 1310.9,
+          "failure_mode_counts": {
+            "unfocused_typing": 9,
+            "scroll_loop_stuck": 2,
+            "partial_progress_budget_exhausted": 1,
+            "state_action_cycle_stuck": 4,
+            "success": 3,
+            "zero_progress_budget_exhausted": 1
+          },
+          "status_counts": {
+            "step_budget": 11,
+            "repeated_action_fuse": 2,
+            "deterministic_cycle_fuse": 4,
+            "env_terminated": 3
+          },
+          "by_category": {
+            "delete_contact": {
+              "n_tasks": 1,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 0,
+              "subtasks_total": 3,
+              "subtask_rate": 0.0
+            },
+            "delete_todo_and_notify": {
+              "n_tasks": 1,
+              "n_success": 1,
+              "success_rate": 1.0,
+              "subtasks_passed": 3,
+              "subtasks_total": 3,
+              "subtask_rate": 1.0
+            },
+            "four_subtask": {
+              "n_tasks": 6,
+              "n_success": 1,
+              "success_rate": 0.1667,
+              "subtasks_passed": 8,
+              "subtasks_total": 24,
+              "subtask_rate": 0.3333
+            },
+            "regression_guard": {
+              "n_tasks": 6,
+              "n_success": 1,
+              "success_rate": 0.1667,
+              "subtasks_passed": 3,
+              "subtasks_total": 14,
+              "subtask_rate": 0.2143
+            },
+            "remove_event": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 3,
+              "subtasks_total": 8,
+              "subtask_rate": 0.375
+            },
+            "remove_landmark": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 4,
+              "subtasks_total": 9,
+              "subtask_rate": 0.4444
+            }
+          }
+        }
+      },
+      "v7_best_rloo_blind20_s35": {
+        "reported": {
+          "n_tasks": 20,
+          "n_success": 5,
+          "success_rate": 0.25,
+          "success_wilson_95_ci": [
+            0.1119,
+            0.4687
+          ],
+          "subtasks_passed": 31,
+          "subtasks_total": 61,
+          "micro_subtask_rate": 0.5082,
+          "macro_subtask_rate": 0.4875,
+          "mean_steps": 27.0,
+          "total_steps": 540,
+          "total_invalid_actions": 0,
+          "total_repeat_events": 14,
+          "elapsed_s": 1239.28,
+          "failure_mode_counts": {
+            "unfocused_typing": 8,
+            "scroll_loop_stuck": 2,
+            "partial_progress_budget_exhausted": 2,
+            "state_action_cycle_stuck": 3,
+            "success": 5
+          },
+          "status_counts": {
+            "step_budget": 9,
+            "repeated_action_fuse": 3,
+            "deterministic_cycle_fuse": 3,
+            "env_terminated": 5
+          },
+          "by_category": {
+            "delete_contact": {
+              "n_tasks": 1,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 1,
+              "subtasks_total": 3,
+              "subtask_rate": 0.3333
+            },
+            "delete_todo_and_notify": {
+              "n_tasks": 1,
+              "n_success": 1,
+              "success_rate": 1.0,
+              "subtasks_passed": 3,
+              "subtasks_total": 3,
+              "subtask_rate": 1.0
+            },
+            "four_subtask": {
+              "n_tasks": 6,
+              "n_success": 2,
+              "success_rate": 0.3333,
+              "subtasks_passed": 15,
+              "subtasks_total": 24,
+              "subtask_rate": 0.625
+            },
+            "regression_guard": {
+              "n_tasks": 6,
+              "n_success": 2,
+              "success_rate": 0.3333,
+              "subtasks_passed": 6,
+              "subtasks_total": 14,
+              "subtask_rate": 0.4286
+            },
+            "remove_event": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 2,
+              "subtasks_total": 8,
+              "subtask_rate": 0.25
+            },
+            "remove_landmark": {
+              "n_tasks": 3,
+              "n_success": 0,
+              "success_rate": 0.0,
+              "subtasks_passed": 4,
+              "subtasks_total": 9,
+              "subtask_rate": 0.4444
+            }
+          }
+        }
+      }
+    },
+    "paired_comparisons": {
+      "v6_rft_ep2_vs_best_v7_sft": {
+        "arm_a": "v6_rft_ep2_blind20_s35",
+        "arm_b": "v7_best_sft_blind20_s35",
+        "n_wins": 2,
+        "n_losses": 4,
+        "n_both_pass": 1,
+        "n_both_fail": 13,
+        "exact_mcnemar_two_sided_p": 0.6875
+      },
+      "v6_rft_ep2_vs_best_v7_rloo": {
+        "arm_a": "v6_rft_ep2_blind20_s35",
+        "arm_b": "v7_best_rloo_blind20_s35",
+        "n_wins": 2,
+        "n_losses": 2,
+        "n_both_pass": 3,
+        "n_both_fail": 13,
+        "exact_mcnemar_two_sided_p": 1.0
+      },
+      "best_v7_sft_vs_best_v7_rloo": {
+        "arm_a": "v7_best_sft_blind20_s35",
+        "arm_b": "v7_best_rloo_blind20_s35",
+        "n_wins": 2,
+        "n_losses": 0,
+        "n_both_pass": 3,
+        "n_both_fail": 15,
+        "exact_mcnemar_two_sided_p": 0.5
+      }
+    }
+  }
+}

@@ -43,7 +43,16 @@ This document preserves negative experiments, statistical bounds, and numerical 
 
 ---
 
-## 4. BF16 Numerical Drift in `FastPatchEmbed`
+## 4. V7 Post-Training Limitations & KL/Generalization Trade-Offs
+
+- **Cumulative-Epoch SFT Overfitting**: Continuing SFT for even `1` Epoch from `V6-RFT Ep2` (`lr=1.5e-5`) reduced Dev-19 `@35` from `14/19 → 11/19` (`4` deterministic cycle fuses, `0/6` on `dev_native_deletion`), whereas training `2` Epochs fresh from `M3 Ep2` achieved `15/19` (`46/55` subtasks). Repeated sequential SFT stages compound deterministic loop overfitting.
+- **V7-SFT OOD Regression & Residual `0%` Deletion Categories**: While `V7-SFT (M3 Ep2)` doubled `dev_native_deletion` subtasks on Dev-19 (`31.25% → 62.50%`) and solved `delete_todo_and_notify` on `v7_procedural_blind_20`, it regressed on `regression_guard` (`3/6 → 1/6`) and `four_subtask` (`2/6 → 1/6`) with `9` `unfocused_typing` failures. `PPO-RLOO Round 0` recovered `2W/0L` over `V7-SFT` (`3/20 → 5/20`, highest subtasks `31/61 [50.82%]`), yet `remove_event`, `remove_landmark`, and `delete_contact` remained `0%` whole-task pass due to unfocused text inputs and cross-page confirmation dialogs.
+- **PPO-RLOO Round 1 `45.7×` KL Drift**: With fixed `kl_beta=0.04, lr=1.5e-5, ppo_epochs=2`, Round 1 updated on `10` active groups (`40` harder trajectories after dynamic all-pass exclusion) and suffered a KL jump from `mean_kl = 0.00901 → 0.41157` (`max_kl = 611.74`, `grad_norm = 1.1509`), dropping Dev-19 from `15/19 → 11/19`. Multi-round online PPO-RLOO requires adaptive KL guards / LR decay rather than static multi-epoch hyperparameters.
+- **Procedural OOD Benchmark Scope & Statistical Power**: `v7_procedural_blind_20` is a frozen synthetic/procedural OOD split decoupled before V7 training, not the official `longer_horizon.yaml` suite; `dev_native_deletion` (`n=6`) on Dev-19 is a dev generalization anchor only. Across both `Dev-19` (`n=19`) and `Blind-20` (`n=20`), Wilson CIs exceed `±20 pp` and all V7 paired McNemar `p`-values are `>= 0.50` (directional, non-significant).
+
+---
+
+## 5. BF16 Numerical Drift in `FastPatchEmbed`
 
 - `FastPatchEmbed` (`Conv3d → F.linear`) is algebraically exact in FP64 (`<1e-12` error), but BF16 GEMM reduction-order differences introduce small forward drift (`max_abs=0.007812`, `1` BF16 ULP; `grad_cos_sim=0.976824`).
 - Empirically, this causes `15/966` (`1.55%`) argmax flips (`3` missed `1_hijack` alerts) under unconditional `fastPE` on RSWT, and `18/20` exact raw match (`20/20` action-type parity) on greedy policy inference.
@@ -51,7 +60,7 @@ This document preserves negative experiments, statistical bounds, and numerical 
 
 ---
 
-## 5. Calibration, Gradient Conflict & Leakage Audit Findings
+## 6. Calibration, Gradient Conflict & Leakage Audit Findings
 
 - **Data Leakage (`eval/leak_guard.py`)**: Near-duplicate screening via `dHash+gray32` identified and filtered `62.51%` near-duplicate transitions in legacy `frozen_v1` splits.
 - **Layer Gradient Conflict (`diagnostics/gradient_conflict.py`)**: Probing `144` LoRA modules revealed `-0.8018` Class-4 gradient opposition at layer 28 (alongside `11/12` local visual ambiguity on Class-4 Dev triples).
@@ -60,7 +69,7 @@ This document preserves negative experiments, statistical bounds, and numerical 
 
 ---
 
-## 6. Licensing & Withheld Assets
+## 7. Licensing & Withheld Assets
 
 - Source code in this repository is licensed under **Apache-2.0** ([`LICENSE`](../LICENSE)).
 - No model checkpoints, screenshots, private paths, or third-party benchmark suites are redistributed. Experiments on **OpenApps** rely on its upstream repository (**CC BY-NC 4.0**), and `Qwen3-VL-8B-Instruct` remains governed by its upstream license.
