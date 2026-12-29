@@ -81,6 +81,16 @@ def replay(data):
         representation=static["representation"],
         all=table(records),
         ties=table([r for r in records if r["tied"]]),
+        retrieval_disagreement=table(
+            [r for r in records if r["tied"] and r["adaptive"]["sparse"] != r["adaptive"]["neighbor"]]
+        ),
+        three_way=table(
+            [
+                r
+                for r in records
+                if r["tied"] and len({r["adaptive"][k] for k in ("sparse", "neighbor", "centroid")}) == 3
+            ]
+        ),
         records=records,
     )
 

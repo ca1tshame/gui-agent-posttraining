@@ -28,7 +28,7 @@
 
 **Local research workflows (RTX 4070 Laptop, 8 GB)** · [Study and limitations](docs/local_research.md) · [Offline ranking code](researchdesk/) · [Recompute and verify](eval/local_research.py)
 
-On 570 papers without a unique folder-name match, updating a term classifier between sessions improved accuracy from 271 to 294 correct (40 fixes, 17 regressions). Additional vision-policy tuning did not beat the incumbent adapter. Conference tracks are proxy preferences, not personal outcomes.
+On 570 papers without a unique folder-name match, updating the classifier improved correct choices from 271 to 294. Nearest-neighbor retrieval also got 294. In a [follow-up](docs/local_research.md#when-two-retrieval-methods-disagree) on 128 difficult choices, retrieval beat the classifier 63 to 46. New visual adapters did not improve on the incumbent. Conference tracks stand in for preferences, not personal outcomes.
 
 **[Literature screening](docs/local_screening.md)** · Try `python -m researchdesk.screen --demo` with the `desk` extra. In 12 new reviews, adding abstracts improved macro recall from 58.41% to 65.56% at a 10% reading budget. On items missed by strong rules, the classifier did not outperform rule fusion.
 

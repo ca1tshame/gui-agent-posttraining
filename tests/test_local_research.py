@@ -61,9 +61,36 @@ def test_late_labels_have_no_effect_and_previous_batch_does():
         for u, v in zip(a["records"][2:], b["records"][2:])
     )
     assert a["all"]["n"] == 4 and a["ties"]["n"] == 4
+    for output in [a, b]:
+        rows = [
+            r
+            for r in output["records"]
+            if r["tied"] and r["adaptive"]["sparse"] != r["adaptive"]["neighbor"]
+        ]
+        assert output["retrieval_disagreement"]["n"] == len(rows)
+        assert output["three_way"]["n"] <= len(rows)
+        for m in ("tfidf", "sparse", "neighbor"):
+            assert output["retrieval_disagreement"]["counts"][m]["updated"] == sum(
+                r["gold"] == r["adaptive"][m] for r in rows
+            )
     data["sessions"].append({"e": "Vision"})
     with pytest.raises(ValueError, match="Repeated decision"):
         replay(data)
+
+
+def test_followup_filing_and_label_free_disagreement():
+    from eval.local_filing import compute, subset
+
+    comparison = compute()
+    assert comparison["original"]["hard"]["n"] == 274
+    assert comparison["repeat"]["all"]["n"] == 542
+    hard = comparison["repeat"]["hard"]
+    assert hard["n"] == 128
+    assert hard["correct"]["first_batch"] == 44
+    assert hard["correct"]["tfidf"] == 46
+    assert hard["correct"]["neighbor"] == 63
+    assert hard["versus"]["neighbor"]["lost"] == 40
+    assert subset(dict(tied=True, pred=dict(sparse=0, neighbor=1, centroid=2))) == "three"
 
 
 def test_history_changes_rank_not_query_and_candidate_order_is_antisymmetric():

@@ -11,6 +11,7 @@ From a source checkout with Python 3.10+:
 ```bash
 python -m eval.local_research
 python -m eval.local_research --json
+python -m eval.local_filing
 python -m pip install -e ".[desk]"
 python -m researchdesk --demo
 python -m researchdesk.stream examples/research_feedback.json
@@ -79,6 +80,27 @@ A different set of 1,303 ICLR posters covered 14 topic folders and six sessions.
 | TF-IDF classifier (secondary) | 484 | 511 | 271 | 294 | 40 / 17 |
 
 On the 570 ambiguous cases this is **+2.28 pp** for the primary model (nominal p=0.136), **+4.04 pp** for TF-IDF (nominal p=0.0032). Updating only on mistakes gave 283 for the combined model. Rotating the feedback labels gave 161. The neighbor method alone also reached 294. The evidence supports testing simple feedback memory before another large weight update; it does not establish universal improvement.
+
+#### When two retrieval methods disagree
+
+The classifier and a simple embedding-neighbor rule each picked 294 correct folders on the original 570 ties. Each alone got **63** items right that the other missed. Looking back, when folder names were inconclusive **and** sparse history matching disagreed with the embedding neighbors, the classifier got 98/274 vs 91/274 for the neighbors. This exploratory comparison motivated a separate test. Disagreement is defined from predictions alone; it does not require knowing which suggestion is wrong.
+
+Before scoring, lock the same condition and compare the updated text classifier with (a) a two-example-per-folder version and (b) neighbors given exactly the same historical decisions. Also freeze a third comparator with **all** initial labels to avoid overstating the effect of updates. Two isolated ICLR 2024/2025 workspaces used 107/145 warm-up papers and 259/283 subsequent choices. The first two scheduled poster time slots defined each starting set (13/14 folders with at least two seeds). Unlike the earlier batch study, apply one confirmation at a time, in official time-slot order and stable hashed ID order within slots. That order is constructed, not an attendee's reading log.
+
+| Subset | n | Two per shelf | Full warm-up | Updated classifier | Same-history neighbors | Same-history sparse |
+|---|---:|---:|---:|---:|---:|---:|
+| All new judgments | 542 | 127 | 321 | 331 | 362 | 310 |
+| Folder-name ties | 356 | 74 | 200 | 205 | 226 | 187 |
+| Ties + retrieval disagreement, 2024 | 62 | 13 | 23 | 21 | 27 | 14 |
+| Ties + retrieval disagreement, 2025 | 66 | 18 | 21 | 25 | 36 | 10 |
+| Combined disagreement | 128 | 31 | 44 | 46 | 63 | 24 |
+| Also disagree with the centroid (three distinct picks) | 61 | 11 | 20 | 19 | 20 | 17 |
+
+Compared with all warm-up labels on the 128 disagreements, the classifier fixed ten choices and broke eight (+1.56 pp, nominal p=.815). Compared with neighbors, it fixed 23 and broke 40 (−13.28 pp, nominal p=.043). A topic-cluster resampling interval for the latter spanned −42.16 to +14.29 pp across only eleven represented topics. Both years favored neighbors here, **not** proof of universal superiority. On three-way disagreement even neighbors matched only 20 of 61. Keep the choice with the reader.
+
+Exclusions cover previous visual choices, filing and search examples, earlier chronological sessions, and annual-profile tasks plus their fitting pool. We also excluded short or overlapping titles (canonical equality or token-set Jaccard ≥0.75), ambiguous topic metadata and unsupported shelf names. The remaining records still come from the same retrieval catalog. No author-disjoint or unseen-corpus claim. All 542 forecasts were recorded before revealing that item, and the SQLite reports were checked after reopening at ten slot boundaries.
+
+Run `python -m eval.local_filing` to verify the anonymous numeric outcomes, source hash of the exported rows, slot counts, and paired tests. It cannot independently recreate the private runtime timings or verify original poster identities. `researchdesk.stream` now includes both disagreement groups for your own inputs (one session per item to model sequential updates). By default its local demo uses character hashing, not the measured E5 vectors.
 
 ### 4. Citation choice: matched controls, negative results included
 
