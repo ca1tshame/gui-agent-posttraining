@@ -30,6 +30,8 @@
 
 On 570 papers without a unique folder-name match, updating a term classifier between sessions improved accuracy from 271 to 294 correct (40 fixes, 17 regressions). Additional vision-policy tuning did not beat the incumbent adapter. Conference tracks are proxy preferences, not personal outcomes.
 
+**[Literature screening](docs/local_screening.md)** · Try `python -m researchdesk.screen --demo` with the `desk` extra. In 12 new reviews, adding abstracts improved macro recall from 58.41% to 65.56% at a 10% reading budget. On items missed by strong rules, the classifier did not outperform rule fusion.
+
 ---
 
 An end-to-end post-training, transition verification, and operator-acceleration codebase built around **`Qwen3-VL-8B-Instruct`** for closed-loop desktop GUI agents *(previously developed under `GUI-Transition-Verifier`)*.

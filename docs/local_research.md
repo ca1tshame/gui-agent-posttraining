@@ -90,11 +90,15 @@ The initial fit excluded known time-split authors and shared query/candidate tit
 
 A separate **screen protocol** displayed two candidates and two earlier works on 560 items. Six visual arms made 3,360 verified clicks: base 293, incumbent 283, further SFT 281, OPD 278, 4B 251, OPD without context 271. Pixels used in matched trials agreed; dynamic server timing text outside the inputs was not treated as a content mismatch. In another **1,120 real executions**, OCR plus the paired ranker went from 283 to **322** using two earlier titles (+135/−96, +6.96 pp, nominal p=0.012). The strongest same-screen history rules reached 284. On 328 cases where all seven rules tied, 169→181 (+70/−58, p=0.331); fixed first/second were 152/176. Reaching a row and selecting the right reference were independently checked. Neither this binary task nor its history control demonstrates that a reference supports a manuscript claim.
 
+### 5. Prioritizing a review queue
+
+See [retrospective screening across 69 review pools](local_screening.md) for the offline CLI, common-history controls and a separate sign-flip analysis. Extra context helped; a fitted score was not consistently better than strong rules on the residual tasks.
+
 ## What can be reproduced
 
 [Numeric bundle](../results/local_research/manifest.json) · [verifier](../eval/local_research.py) · [regression tests](../tests/test_local_research.py)
 
 * ICLR: one anonymous row per task, category index, selected indices or ranks, subgroup flag and chronological session where applicable. Row numbers are local to each file. `lexical=0` means abstention in the four-choice screens. For filing, `tied` denotes no unique positive folder-name match; the stored forced choice is **not** a positive identification. Sequential labels are zero-based. Other choices are one-based.
 * Citation: totals only. The verifier checks the consistency of wins, losses and marginal counts; it cannot reconstruct private row assignments or establish their provenance. The latency file has summary quantiles, not raw clocks.
-* P-values are two-sided exact binomial tests of discordant pairs. Repeated topics, shared history, exploratory comparisons and unadjusted multiplicity limit inference. The data permit arithmetic verification, **not** reproduction of training or an independent GPU benchmark.
+* In sections 1–4, paired hit-count p-values are two-sided exact binomial tests of discordant pairs. Repeated topics, shared history, exploratory comparisons and unadjusted multiplicity limit inference. The data permit arithmetic verification, **not** reproduction of training or an independent GPU benchmark.
 * The local app separately supports explicit searches, exports, log summaries and drafts. No private files, credentials, study sessions, conversations, applications, personal histories, GUI recordings, local paths or trained adapters are included in this release.
