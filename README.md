@@ -26,6 +26,10 @@
 
 </div>
 
+**Local research workflows (RTX 4070 Laptop, 8 GB)** · [Study and limitations](docs/local_research.md) · [Offline ranking code](researchdesk/) · [Recompute and verify](eval/local_research.py)
+
+On 570 papers without a unique folder-name match, updating a term classifier between sessions improved accuracy from 271 to 294 correct (40 fixes, 17 regressions). Additional vision-policy tuning did not beat the incumbent adapter. Conference tracks are proxy preferences, not personal outcomes.
+
 ---
 
 An end-to-end post-training, transition verification, and operator-acceleration codebase built around **`Qwen3-VL-8B-Instruct`** for closed-loop desktop GUI agents *(previously developed under `GUI-Transition-Verifier`)*.

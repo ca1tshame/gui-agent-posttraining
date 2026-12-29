@@ -1,0 +1,452 @@
+{
+  "ocr": {
+    "counts": {
+      "bm25": 284,
+      "bm25_3": 284,
+      "cosine": 281,
+      "knn": 282,
+      "max_jaccard": 284,
+      "mean_jaccard": 282,
+      "overlap": 283,
+      "screen_past": 322,
+      "screen_text": 283
+    },
+    "n": 560,
+    "pairs": {
+      "bm25>screen_past": {
+        "lost": 84,
+        "won": 122
+      },
+      "bm25_3>screen_past": {
+        "lost": 84,
+        "won": 122
+      },
+      "cosine>screen_past": {
+        "lost": 83,
+        "won": 124
+      },
+      "knn>screen_past": {
+        "lost": 84,
+        "won": 124
+      },
+      "max_jaccard>screen_past": {
+        "lost": 85,
+        "won": 123
+      },
+      "mean_jaccard>screen_past": {
+        "lost": 84,
+        "won": 124
+      },
+      "overlap>screen_past": {
+        "lost": 83,
+        "won": 122
+      },
+      "screen_text>screen_past": {
+        "lost": 96,
+        "won": 135
+      }
+    }
+  },
+  "ocr_ties": {
+    "counts": {
+      "bm25": 152,
+      "bm25_3": 152,
+      "cosine": 152,
+      "knn": 152,
+      "max_jaccard": 152,
+      "mean_jaccard": 152,
+      "overlap": 152,
+      "screen_past": 181,
+      "screen_text": 169
+    },
+    "n": 328,
+    "pairs": {
+      "bm25>screen_past": {
+        "lost": 67,
+        "won": 96
+      },
+      "bm25_3>screen_past": {
+        "lost": 67,
+        "won": 96
+      },
+      "cosine>screen_past": {
+        "lost": 67,
+        "won": 96
+      },
+      "knn>screen_past": {
+        "lost": 67,
+        "won": 96
+      },
+      "max_jaccard>screen_past": {
+        "lost": 67,
+        "won": 96
+      },
+      "mean_jaccard>screen_past": {
+        "lost": 67,
+        "won": 96
+      },
+      "overlap>screen_past": {
+        "lost": 67,
+        "won": 96
+      },
+      "screen_text>screen_past": {
+        "lost": 58,
+        "won": 70
+      }
+    }
+  },
+  "purged_former_shared": {
+    "counts": {
+      "bm25": 159,
+      "bm25_3": 156,
+      "cold": 132,
+      "cosine": 154,
+      "first": 142,
+      "knn": 144,
+      "max_jaccard": 151,
+      "mean_jaccard": 149,
+      "original": 169,
+      "overlap": 154,
+      "profile": 171,
+      "second": 130,
+      "topic": 162
+    },
+    "n": 272,
+    "pairs": {
+      "bm25>profile": {
+        "lost": 33,
+        "won": 45
+      },
+      "cold>profile": {
+        "lost": 35,
+        "won": 74
+      },
+      "first>profile": {
+        "lost": 51,
+        "won": 80
+      },
+      "original>profile": {
+        "lost": 7,
+        "won": 9
+      },
+      "second>profile": {
+        "lost": 50,
+        "won": 91
+      },
+      "topic>profile": {
+        "lost": 34,
+        "won": 43
+      }
+    }
+  },
+  "purged_no_shared_before": {
+    "counts": {
+      "bm25": 273,
+      "bm25_3": 271,
+      "cold": 244,
+      "cosine": 270,
+      "first": 227,
+      "knn": 243,
+      "max_jaccard": 276,
+      "mean_jaccard": 271,
+      "original": 296,
+      "overlap": 272,
+      "profile": 290,
+      "second": 240,
+      "topic": 267
+    },
+    "n": 467,
+    "pairs": {
+      "bm25>profile": {
+        "lost": 59,
+        "won": 76
+      },
+      "cold>profile": {
+        "lost": 58,
+        "won": 104
+      },
+      "first>profile": {
+        "lost": 87,
+        "won": 150
+      },
+      "original>profile": {
+        "lost": 15,
+        "won": 9
+      },
+      "second>profile": {
+        "lost": 90,
+        "won": 140
+      },
+      "topic>profile": {
+        "lost": 66,
+        "won": 89
+      }
+    }
+  },
+  "purged_seven_ties": {
+    "counts": {
+      "bm25": 32,
+      "bm25_3": 32,
+      "cold": 33,
+      "cosine": 32,
+      "first": 32,
+      "knn": 32,
+      "max_jaccard": 32,
+      "mean_jaccard": 32,
+      "original": 45,
+      "overlap": 32,
+      "profile": 46,
+      "second": 34,
+      "topic": 36
+    },
+    "n": 66,
+    "pairs": {
+      "bm25>profile": {
+        "lost": 8,
+        "won": 22
+      },
+      "cold>profile": {
+        "lost": 7,
+        "won": 20
+      },
+      "first>profile": {
+        "lost": 8,
+        "won": 22
+      },
+      "original>profile": {
+        "lost": 2,
+        "won": 3
+      },
+      "second>profile": {
+        "lost": 12,
+        "won": 24
+      },
+      "topic>profile": {
+        "lost": 7,
+        "won": 17
+      }
+    }
+  },
+  "purged_ties": {
+    "counts": {
+      "bm25": 432,
+      "bm25_3": 427,
+      "cold": 376,
+      "cosine": 424,
+      "first": 369,
+      "knn": 387,
+      "max_jaccard": 427,
+      "mean_jaccard": 420,
+      "original": 465,
+      "overlap": 426,
+      "profile": 461,
+      "second": 370,
+      "topic": 429
+    },
+    "n": 739,
+    "pairs": {
+      "bm25>profile": {
+        "lost": 92,
+        "won": 121
+      },
+      "cold>profile": {
+        "lost": 93,
+        "won": 178
+      },
+      "first>profile": {
+        "lost": 138,
+        "won": 230
+      },
+      "original>profile": {
+        "lost": 22,
+        "won": 18
+      },
+      "second>profile": {
+        "lost": 140,
+        "won": 231
+      },
+      "topic>profile": {
+        "lost": 100,
+        "won": 132
+      }
+    }
+  },
+  "screen": {
+    "counts": {
+      "base": 293,
+      "cite01o": 278,
+      "cite01o_cold": 271,
+      "cite01s": 281,
+      "opd01": 283,
+      "owl4": 251
+    },
+    "n": 560,
+    "pairs": {
+      "base>opd01": {
+        "lost": 59,
+        "won": 49
+      },
+      "cite01o>owl4": {
+        "lost": 132,
+        "won": 105
+      },
+      "cite01o_cold>cite01o": {
+        "lost": 178,
+        "won": 185
+      },
+      "cite01s>cite01o": {
+        "lost": 6,
+        "won": 3
+      },
+      "opd01>cite01o": {
+        "lost": 24,
+        "won": 19
+      },
+      "opd01>cite01s": {
+        "lost": 22,
+        "won": 20
+      }
+    }
+  },
+  "seven_ties": {
+    "counts": {
+      "bm25": 32,
+      "bm25_3": 32,
+      "cosine": 32,
+      "dense": 25,
+      "knn": 32,
+      "max_jaccard": 32,
+      "mean_jaccard": 32,
+      "other": 27,
+      "overlap": 32,
+      "past": 45,
+      "past128": 43,
+      "past512": 44,
+      "past_n1": 38,
+      "past_n10": 40,
+      "past_n3": 42,
+      "profile": 36,
+      "rule": 32,
+      "text": 32
+    },
+    "n": 66,
+    "pairs": {}
+  },
+  "time_all": {
+    "counts": {
+      "bm25": 862,
+      "bm25_3": 859,
+      "cosine": 859,
+      "dense": 772,
+      "knn": 819,
+      "max_jaccard": 865,
+      "mean_jaccard": 859,
+      "other": 777,
+      "overlap": 853,
+      "past": 912,
+      "past128": 900,
+      "past512": 899,
+      "past_n1": 860,
+      "past_n10": 898,
+      "past_n3": 892,
+      "profile": 863,
+      "rule": 770,
+      "text": 775
+    },
+    "n": 1500,
+    "pairs": {}
+  },
+  "time_ties": {
+    "counts": {
+      "bm25": 432,
+      "bm25_3": 427,
+      "cosine": 424,
+      "dense": 365,
+      "knn": 387,
+      "max_jaccard": 427,
+      "mean_jaccard": 420,
+      "other": 376,
+      "overlap": 426,
+      "past": 465,
+      "past128": 451,
+      "past512": 450,
+      "past_n1": 434,
+      "past_n10": 448,
+      "past_n3": 452,
+      "profile": 429,
+      "rule": 369,
+      "text": 376
+    },
+    "n": 739,
+    "pairs": {
+      "bm25>past": {
+        "lost": 90,
+        "won": 123
+      },
+      "bm25_3>past": {
+        "lost": 83,
+        "won": 121
+      },
+      "cosine>past": {
+        "lost": 92,
+        "won": 133
+      },
+      "dense>past": {
+        "lost": 128,
+        "won": 228
+      },
+      "knn>past": {
+        "lost": 119,
+        "won": 197
+      },
+      "max_jaccard>past": {
+        "lost": 95,
+        "won": 133
+      },
+      "mean_jaccard>past": {
+        "lost": 87,
+        "won": 132
+      },
+      "other>past": {
+        "lost": 103,
+        "won": 192
+      },
+      "overlap>past": {
+        "lost": 85,
+        "won": 124
+      },
+      "past128>past": {
+        "lost": 67,
+        "won": 81
+      },
+      "past512>past": {
+        "lost": 29,
+        "won": 44
+      },
+      "past_n10>past": {
+        "lost": 33,
+        "won": 50
+      },
+      "past_n1>past": {
+        "lost": 96,
+        "won": 127
+      },
+      "past_n3>past": {
+        "lost": 77,
+        "won": 90
+      },
+      "profile>past": {
+        "lost": 96,
+        "won": 132
+      },
+      "rule>past": {
+        "lost": 137,
+        "won": 233
+      },
+      "text>past": {
+        "lost": 107,
+        "won": 196
+      }
+    }
+  }
+}

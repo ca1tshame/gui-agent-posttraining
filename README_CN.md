@@ -26,6 +26,10 @@
 
 </div>
 
+**本地科研助手实验（RTX 4070 Laptop，8 GB）** · [方法、边界与实测](docs/local_research.md) · [离线代码](researchdesk/) · [逐题复算与汇总校验](eval/local_research.py)
+
+在书架名规则无法唯一判断的 570 篇论文中，词项分类器按场次更新后从 271 篇提高到 294 篇（改对 40、改错 17）。视觉模型新一轮微调没有超过原有适配器。这里用会议分区模拟偏好，并非个人使用收益。
+
 ---
 
 围绕 **`Qwen3-VL-8B-Instruct`** 打造的多模态桌面 GUI Agent 后训练、状态转移验证与视觉算子加速工程体系 *（原仓库名：`GUI-Transition-Verifier`）*。
