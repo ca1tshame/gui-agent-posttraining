@@ -77,6 +77,31 @@ On the last, prespecified residual comparison the refit won in 4 reviews, lost i
 
 **Secondary cold start on those 12 reviews:** no seeds, query fallback, ten-at-a-time feedback, 3,530 reads per method (10%). Updating from titles found 407 of 683 positives (58.41% macro); adding abstracts found 456 (65.56%, **+7.15 pp**, 10 wins / 1 loss / 1 tie, nominal p=.0088). Full-view rule fusion found 381 (59.85% macro); the fitted model's +5.71 points over fusion were uncertain (p=.195). This compares entire priority paths; their subsequent feedback histories differ.
 
+## Does this transfer to newer publications?
+
+Two further **diagnostics on the same papers**, not new independent corpora. No new human decisions were collected. The local desktop keeps feedback in separate projects. In this offline subset, pass the same JSON format twice:
+
+```bash
+python -m researchdesk.screen --input new.json --previous old.json
+python -m researchdesk.screen --input new.json --previous old.json --residual
+python -m eval.local_transfer
+```
+
+Use matching criteria and text mode. For the first command supply at least three new titles, no old judged IDs or title aliases, and at most 3,500 total including inherited decisions. Unjudged old items stay out. The second command requires both classes and 12+ remaining items; it withholds the union of the top 5% (rounded, minimum one) per non-fitted rule and their fusion **on this call only**. Output is a list of suggestions per method, not a hidden vote. No decisions are written.
+
+**Future publications.** After excluding one undated title, split each review on whole publication years nearest 50% and 75%, in order. Take only the first 10% by query keywords in each of the two older tranches (4,825 decisions, 266 positive). Rank 15,907 later titles without using dates or later answers. Within each review compare the top round(10%) of that newer tranche. Use a common feature space. Fixed uses decisions only from the oldest tranche; refit, history retrieval and fusion have both earlier tranches. Fall back to query matching for a missing classifier (15 fixed, 9 refit). This is a publication-date proxy, not the order in which the reviews happened.
+
+| Macro precision | Query | Mean-history BM | Rule fusion | Fixed | Refit |
+|---|---:|---:|---:|---:|---:|
+| Newer papers | 10.62% | 17.71% | 17.50% | 15.99% | 17.77% |
+| Outside six shortlists | 4.20% | 6.64% | 6.11% | 5.60% | 5.42% |
+
+The second row removes the union of the top **10%** lists of five rules plus fusion before taking the same number of new choices. Keep reviews even when no positives remain. Unlike the earlier coverage table, the denominator here is picks per review (1,591 total per arm). The classifier's advantage over fusion was +0.27 pp on all and −0.69 pp on residuals (95% paired interval −1.99 to +0.54, p=.311). On residuals the pooled totals were 75 vs 76; equally weighting 53 source groups yielded −0.29 pp. Relative to fixed it gained +1.79 pp on all but lost 0.18 pp on residuals. Giving the model history is different from proving that fitting helps.
+
+**Interactive residual replay.** In a separate test of the local service, start from a 5% keyword warm-up and use the 5% exclusion above for eight rounds. Use titles in the first two cohorts, titles and abstracts in the third. Two oversized reviews were not run; nine had no warm-up positives. Across 58 remaining reviews we revealed 1,599 additional historical decisions for the union of four methods' top picks after they ranked (2,511 warm-up reads including the nine ineligible reviews). Each method gets one score per round regardless of coincident picks. First-pick positives: fixed 39, updated 43, history retrieval 45 and fusion 49 out of 464. Updated minus fusion: −1.29 pp (95% paired interval −4.74 to +2.37; p=.562). These are conditional picks, **not** evidence that every rule fails, nor an estimate of human screening time saved.
+
+[Transfer evidence](../results/screening/transfer.json) · [Recompute](../eval/local_transfer.py). Anonymous counts only, no project histories. The two checks reuse earlier material and should not be added to the sample size.
+
 ## Verification boundary
 
 [Verifier](../eval/local_screening.py) checks the pinned [manifest](../results/screening/manifest.json), counts, denominators and paired contrasts from anonymized review summaries. Sign flips are two-sided, exact up to 16 units and 100,000 Monte Carlo draws otherwise; percentile intervals resample 10,000 times by review. Intervals and p-values are exploratory and unadjusted. Source-group sensitivity above is a separate analysis, not an independent replication.

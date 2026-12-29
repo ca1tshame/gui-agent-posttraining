@@ -32,6 +32,8 @@
 
 **[文献初筛与难例对照](docs/local_screening.md)** · 安装 `desk` 依赖后运行 `python -m researchdesk.screen --demo`。在 12 个新综述的历史决定回放中，阅读预算为 10% 时，加入摘要使宏平均找回率从 58.41% 提高到 65.56%。排除强规则优先找到的论文后，分类器未超过规则融合。
 
+**[跨批次初筛](docs/local_screening.md#does-this-transfer-to-newer-publications)** · 用 `--previous` 只沿用明确判断。留出较新年份的论文评估，更新后的分类器平均查准率为 17.77%，规则融合为 17.50%。在各规则优先推荐的清单之外，未见可靠增益。
+
 ---
 
 围绕 **`Qwen3-VL-8B-Instruct`** 打造的多模态桌面 GUI Agent 后训练、状态转移验证与视觉算子加速工程体系 *（原仓库名：`GUI-Transition-Verifier`）*。

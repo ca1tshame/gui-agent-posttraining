@@ -63,3 +63,46 @@ def test_recompute_grouped_effects_and_integrity():
     rows["computing"][0]["primary"]["linear"][0] = 100000
     with pytest.raises(ValueError, match="hit count"):
         calculate(rows)
+
+
+def test_later_cohort_and_residual_isolation():
+    old = example()
+    incoming = {"r" + str(i): "Environmental control with feedback " + str(i) for i in range(18)}
+    current = dict(criteria=old["criteria"], titles=incoming)
+    a = propose(current, limit=40, previous=old)
+    b = propose(current, limit=40, previous=old, residual=True)
+    assert a["inherited"] == 2 and a["remaining"] == len(incoming)
+    assert set(a["proposals"]["linear"]) == set(incoming)
+    assert b["omitted"] > 0 and "fusion" in b["proposals"]
+    for name, lst in b["proposals"].items():
+        assert len(lst) == len(incoming) - b["omitted"]
+        assert not any(x in lst for m, v in a["proposals"].items() if m != "linear" for x in v[:1])
+    # Unknown old titles have no effect. Current input & picks were not mutated.
+    changed = dict(old, titles={**old["titles"], "c": "Completely unrelated old text"})
+    assert a == propose(current, limit=40, previous=changed) and old == example()
+    assert len(current["titles"]) == 18
+    for problem in (
+        dict(old, criteria="other goal"),
+        dict(old, feedback={}),
+        dict(old, abstracts={}),
+        dict(old, titles={**old["titles"], "a": incoming["r0"]}),
+    ):
+        with pytest.raises(ValueError):
+            propose(current, previous=problem)
+    with pytest.raises(ValueError):
+        propose(current, residual=True)
+
+
+def test_future_publication_and_aligned_decisions():
+    from eval import local_transfer as v
+
+    rows = v.load()
+    d = v.calculate(rows)
+    assert d["ballots"]["hits"] == dict(fixed=39, bm_history=45, linear=43, fusion=49)
+    assert d["warm"] + d["read"] == 4110 and d["future"]["fit"] == 60
+    assert d["residual"]["vs_fusion"]["macro"]["pp"] == pytest.approx(-0.685698, abs=1e-5)
+    assert d["residual"]["vs_fusion"]["source"]["n"] == 53
+    assert d["common"]["budget"] == 1591 and d["common"]["hits"]["linear"] == 206
+    rows[0]["hard"]["linear"] = 1 + rows[0]["left"]
+    with pytest.raises(ValueError):
+        v.calculate(rows)

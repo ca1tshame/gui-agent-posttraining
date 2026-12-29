@@ -32,6 +32,8 @@ On 570 papers without a unique folder-name match, updating a term classifier bet
 
 **[Literature screening](docs/local_screening.md)** · Try `python -m researchdesk.screen --demo` with the `desk` extra. In 12 new reviews, adding abstracts improved macro recall from 58.41% to 65.56% at a 10% reading budget. On items missed by strong rules, the classifier did not outperform rule fusion.
 
+**[Across reading sessions](docs/local_screening.md#does-this-transfer-to-newer-publications)** · Reuse only confirmed examples with `--previous`. On newer titles, refitting reached 17.77% mean precision vs 17.50% for rule fusion. Off their shortlists there was no reliable gain.
+
 ---
 
 An end-to-end post-training, transition verification, and operator-acceleration codebase built around **`Qwen3-VL-8B-Instruct`** for closed-loop desktop GUI agents *(previously developed under `GUI-Transition-Verifier`)*.
