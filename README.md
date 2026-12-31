@@ -26,7 +26,9 @@
 
 </div>
 
-**Compass: learning on one laptop** · [What changed and what failed](docs/local_compass.md) · [Run the comparisons](eval/local_routing.py) · [Minimized records](results/compass/)
+**Compass: learning on one laptop** · [What changed and what failed](docs/local_compass.md) · [Run the comparisons](eval/local_routing.py) · [Minimized records](results/compass/) · [Cross-app evaluation](eval/commute.py)
+
+On 48 fresh public research requests, a larger local history plus the same preview mechanism raised verified deliveries from **23 to 37**. A simple CPU baseline delivered **36** and was faster. Nine of 46 writes were wrong under deliberately blind approval: real users must check the source. [Measurements and limits](docs/local_compass.md#fresh-cross-app-requests).
 
 On 130 new four-title choices in Chrome, the earlier 2B policy opened 87 correct records, the updated 2B policy 92, and GUI-Owl 4B 100. A follow-up router using history reached 104 on the **same cases**, with lower median but higher tail latency than 4B. The gains from distillation alone were inconclusive. See the separate tests of source retrieval, manual navigation and verified cross-app delivery below.
 

@@ -26,7 +26,9 @@
 
 </div>
 
-**视航 Compass · 笔记本上的持续学习** · [方法与失败案例](docs/local_compass.md) · [复算](eval/local_routing.py) · [脱敏记录](results/compass/)
+**视航 Compass · 笔记本上的持续学习** · [方法与失败案例](docs/local_compass.md) · [复算](eval/local_routing.py) · [脱敏记录](results/compass/) · [跨应用复算](eval/commute.py)
+
+48 个新科研请求中，相同预览机制下扩充历史，正确交付从 **23 增至 37**，而简单 CPU 基线达 **36** 且更快。隔离试验里刻意盲批，46 次写入中仍有 9 次错误，不能无人值守。[对照与边界](docs/local_compass.md#fresh-cross-app-requests)。
 
 Chrome 实际选读 130 组新题，每组四篇。旧 2B 选对 87 组，新 2B 选对 92 组，GUI-Owl 4B 选对 100 组。追加的记忆路由在**同一批题**选对 104 组，中位延迟比 4B 低，尾延迟反而更高。尚不能证明蒸馏本身带来稳定收益。另测了从全库查出处、手册导航和跨应用交付，不把四选一的分数当作任务成功率。
 

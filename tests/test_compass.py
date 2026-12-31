@@ -140,3 +140,28 @@ def test_preview_does_not_authorize(tmp_path):
     mem.forget_all(consent=True)
     with pytest.raises(ValueError):
         options.check(mem, "paper", cmd, proposal, confirmed=True)
+
+
+def test_verified_delivery_is_not_a_click():
+    from eval import commute
+
+    table = commute.run()["live"]
+    assert table["draft"]["full"] == 37
+    assert table["draft"]["incorrect"] == 9
+    assert table["first"]["full"] == 23
+    assert table["tfidf"]["full"] == table["four"]["full"] == 36
+
+
+def test_file_recommendations_are_not_permissions():
+    from researchdesk.shelves import titles_only
+
+    labels = ["atlas", "field"]
+    batch = ["workbench", "an unrelated puzzle"]
+    suggestions = titles_only(labels, [Example("field", "WorkBench")], batch)
+    assert suggestions[0]["route"] == "confirmed" and suggestions[0]["verified"] == 1
+    assert suggestions[1]["route"] == "review" and suggestions[1]["verified"] is None
+    assert not any(x["top"] for x in suggestions)
+    with pytest.raises(ValueError):
+        titles_only(labels, [Example("secrets", batch[0])], batch)
+    with pytest.raises(ValueError):
+        titles_only(labels, [], ["foo"] * 301)

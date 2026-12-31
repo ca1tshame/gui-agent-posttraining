@@ -1,2 +1,3 @@
 # Checksums are over the exact UTF-8 + LF byte streams in Git.
 results/compass/*.json text eol=lf
+results/commute/*.json text eol=lf

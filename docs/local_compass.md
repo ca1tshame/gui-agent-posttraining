@@ -32,7 +32,7 @@ Paper metadata came from [ACL Anthology](https://aclanthology.org/faq/api/) at [
 |---|---|---|
 | Four visible titles, 130 held-out decisions | incumbent 87, two-cycle adapter 92, history-only 96, 4B 100, incumbent plus history and escalation 102 | Routing helped over the incumbent. Updating weights alone did not establish superiority (13 wins, 8 losses). |
 | Faster follow-up on the **same** 130 | 104 correct; 65 small and 41 large calls; warm click median 413 ms vs 507 ms for 4B | Exploratory tuning, not independent replication. Tail latency was worse. |
-| 120 profiles × four candidate positions | 169/480 to 179/480 as earlier context grew; dense retrieval alone 175/480 | Small, uncertain increment; not 480 independent people. |
+| 120 screens × four earlier-publication profiles | 169/480 to 179/480 as earlier context grew; dense retrieval alone 175/480 | Small, uncertain increment; not 480 independent people. |
 | Abstract cues, 160 later selections | 141 large, 132 routed, 118 incumbent, 124 new SFT, 122 after KL | Retain the larger route for this workload. Distillation can hurt. |
 | New filing profiles, 59 choices | 46 routed, 46 incumbent, 41 large; updated fast route 47 | A later candidate failed its promotion check; the 47 is counterfactual, not the live default. |
 | Local Python documentation | 21/32 right for both routed and large; six unsupported requests vetoed by both | The routed system still opened eight wrong pages. |
@@ -40,6 +40,35 @@ Paper metadata came from [ACL Anthology](https://aclanthology.org/faq/api/) at [
 | 21 new requests, matching followed immediately by application work | early 8, later 12, fixed large with memory 12, nearest baseline 17 complete | Later context helped on four requests, but six abstentions and three wrong outputs remained. Do not enable unattended writes. |
 
 The last comparison involved **105 independent executions of 21 paired requests**, not 105 independent tasks. File output in these experiments was intentionally confirmed in a sandbox even on a wrong recommendation to measure harm. Completion required both the correct source and correct artifact set. The closest-history baseline also wrote four wrong outputs. Higher accuracy alone is not a safety argument. Times include the specified work only; GPU choice latency is not file-delivery latency. No claim of speedup over a cloud agent or of person-specific learning follows from this experiment.
+
+## Fresh cross-app requests
+
+Run `python -m eval.commute` to recompute from the four checked files in [results/commute](../results/commute/). These are anonymized numeric outcomes, not a bundled desktop or access to the user's home directory.
+
+**Protocol.** Across 16 additional publication series, 48 new requests each had four disjoint paper candidates. Two private-by-construction *test* profiles assigned opposite output habits to the same two contexts. The assignment cycles through the four combinations and the 240 runs were shuffled. We used earlier public titles as a proxy for prior filing and previously confirmed demonstration traces, not the evaluation labels. No account was updated with outcomes from this evaluation. Each arm clicked through a fresh browser UI. When a plan was offered, a harness authorized the proposed outputs **regardless of correctness** in isolated test directories. This exposes the cost of a bad decision. It is neither user approval nor evidence of safe autonomous delivery. Artifacts were read back; files written for the wrong source or in the wrong sequence count as failures. The real workbench requires confirmation.
+
+| Method | Right paper | Right plan | Verified delivery | Wrong saved | No write | Written P50 / P95 (s) |
+|:--|--:|--:|--:|--:|--:|--:|
+| Early history, preview | 36 | 32 | 23 | 11 | 14 | 18.12 / 22.47 |
+| Expanded history, consensus only | 38 | 34 | 26 | 8 | 14 | 14.61 / 27.35 |
+| Expanded history, preview | 38 | 46 | **37** | 9 | 2 | 18.19 / 26.18 |
+| CPU classifier + nearest trace | 36 | **48** | 36 | 12 | 0 | **8.45 / 10.02** |
+| Fixed 4B selection + expanded preview | 37 | 46 | 36 | 10 | 2 | 10.32 / 23.50 |
+
+- Early → expanded, same preview policy: 64 → 247 historical titles and 4 → 12 demonstrations per profile. **14 gains and no losses**, +29.17 percentage points (series bootstrap 95% interval +19.57 to +38.78). Both sources of memory changed together. The student weights did not change. This is not a weight-training effect and these are not real people's personal histories.
+- With the same expanded history, offering weaker plans **for review only** instead of requiring agreement gave +11 completions but also one more wrong write under blind approval. In the expanded-preview arm the nine errors were all wrong paper choices; all 46 offered workflows matched. A well-formed file is not proof of relevance.
+- Against CPU: 6 wins and 5 losses, +2.08 points (−10.42 to +14.58). Against 4B: 2 wins and 1 loss. Neither establishes superiority. Across all arms: 208 physical saves, 32 deferrals, no tool exceptions. **48 paired requests, not 240 independent samples.** Timing includes actual model loads within the request and app/file work but not human review. These are conditional save times on different subsets. On the 46 paired writes, preview cost a median 9.30 s more than CPU.
+- The full router invoked the student on 29/48 requests and the teacher on 14/48. Its 24 cold requests and deliberate unloading under memory pressure mattered: warm completed-or-wrong writes had median 9.24 s. The standalone startup check below is not a revised estimate for this table.
+
+### Filing and retrieval are different problems
+
+For 170 unseen records across 10 series, a title-only word/character classifier trained on 30 → 238 earlier titles improved top-1 from 40 → 59 (+33/−14; ten-series bootstrap +1.54 to +21.12 points) and top-3 from 79 → 106. A full-history nearest neighbor got 52 and dense similarity 50. Agreement plus margins still got 25 of 45 proposals wrong; **no automatic folder choice**. Only recommendation logic is shipped in [shelves](../researchdesk/shelves.py). Label histories use public metadata, not actual private folders.
+
+For 120 new verbatim inside-sentence queries against 33,909 abstracts, an inverted index plus exact unique-match verification retained 120/120 with warm lookup P50 **167.20 → 8.14 ms** and P95 **235.36 → 15.62 ms**. Eight ambiguous, missing or too-short controls were not resolved. Index construction, UI, and human work are excluded. This is a CPU optimization for quoted text, not a semantic retrieval or GUI speedup.
+
+### Cold start is a separate measurement
+
+Twelve previously run requests were selected by route, not correctness. We opened the browser anew and really clicked for each method, balancing order. For six memory-only selections, deferring model acquisition eliminated all six model starts, reducing median time to click **11.05 → 2.03 s**. For the other six requiring models it did not help: **11.59 → 11.90 s**. The harness checked the same model-visible crop and outcome, not identical entire browser windows. A separate cancellation interrupted startup with no result, taking about 2.15 s to close resources. This is a route-conditioned systems check, not another success evaluation or a measurement of 48 complete deliveries.
 
 ## Practical next step
 
