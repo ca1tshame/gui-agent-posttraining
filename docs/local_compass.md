@@ -94,6 +94,10 @@ All 48 visible input crops, title selections and output plans (including deferra
 
 Timing starts with the Select button and includes the confirmations and application read-back, not choosing the four inputs, typing or human think time. No new load can mean an already-resident model or a memory-only selection. Nineteen requests used no vision inference, 15 queried only the student, 14 queried both. The 779.6 s session used a different execution order from the five-arm comparison (one continuous arm, same relative case order). **Do not divide the two medians to claim a causal speedup.** The long tail remains expensive.
 
+## Confirmed next-step hints
+
+[Controlled workflow study](confirmed_workflows.md) adds a portable, revocable next-step memory and a CPU recomputation. Twenty scripted workflows tested delayed approval and habit changes in real applications using isolated data. The conservative rule did **not** beat the latest example on coverage. These step forecasts are not user task completions or a release of a background recorder.
+
 ## Practical next step
 
 Log a blind prediction before a real user chooses a tool combination. Compare growing memory, fixed memory, nearest history and literal parsing on the same future requests; never score an abstention as a success. Do not learn or send anything by default. Promote a skill or model only with independent evidence; keep the simpler route when it wins.
