@@ -26,6 +26,10 @@
 
 </div>
 
+**视航 Compass · 笔记本上的持续学习** · [方法与失败案例](docs/local_compass.md) · [复算](eval/local_routing.py) · [脱敏记录](results/compass/)
+
+Chrome 实际选读 130 组新题，每组四篇。旧 2B 选对 87 组，新 2B 选对 92 组，GUI-Owl 4B 选对 100 组。追加的记忆路由在**同一批题**选对 104 组，中位延迟比 4B 低，尾延迟反而更高。尚不能证明蒸馏本身带来稳定收益。另测了从全库查出处、手册导航和跨应用交付，不把四选一的分数当作任务成功率。
+
 **本地科研助手实验（RTX 4070 Laptop，8 GB）** · [方法、边界与实测](docs/local_research.md) · [离线代码](researchdesk/) · [逐题复算与汇总校验](eval/local_research.py)
 
 在书架名规则无法唯一判断的 570 篇论文中，更新分类器后从 271 篇提高到 294 篇，近邻检索也对了 294 篇。[两届论文复验](docs/local_research.md#when-two-retrieval-methods-disagree)中，128 个检索分歧难例上近邻答对 63 个，更新后的分类器答对 46 个。新视觉适配器没有超过原版。会议主题只是偏好代理，并非个人使用收益。

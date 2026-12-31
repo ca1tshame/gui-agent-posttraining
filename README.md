@@ -26,6 +26,10 @@
 
 </div>
 
+**Compass: learning on one laptop** · [What changed and what failed](docs/local_compass.md) · [Run the comparisons](eval/local_routing.py) · [Minimized records](results/compass/)
+
+On 130 new four-title choices in Chrome, the earlier 2B policy opened 87 correct records, the updated 2B policy 92, and GUI-Owl 4B 100. A follow-up router using history reached 104 on the **same cases**, with lower median but higher tail latency than 4B. The gains from distillation alone were inconclusive. See the separate tests of source retrieval, manual navigation and verified cross-app delivery below.
+
 **Local research workflows (RTX 4070 Laptop, 8 GB)** · [Study and limitations](docs/local_research.md) · [Offline ranking code](researchdesk/) · [Recompute and verify](eval/local_research.py)
 
 On 570 papers without a unique folder-name match, updating the classifier improved correct choices from 271 to 294. Nearest-neighbor retrieval also got 294. In a [follow-up](docs/local_research.md#when-two-retrieval-methods-disagree) on 128 difficult choices, retrieval beat the classifier 63 to 46. New visual adapters did not improve on the incumbent. Conference tracks stand in for preferences, not personal outcomes.
