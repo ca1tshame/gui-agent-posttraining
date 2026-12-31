@@ -26,6 +26,20 @@
 
 </div>
 
+**Compass: learning on one laptop** · [What changed and what failed](docs/local_compass.md) · [Run the comparisons](eval/local_routing.py) · [Minimized records](results/compass/) · [Cross-app evaluation](eval/commute.py)
+
+On 48 fresh public research requests, a larger local history plus the same preview mechanism raised verified deliveries from **23 to 37**. A simple CPU baseline delivered **36** and was faster. Nine of 46 writes were wrong under deliberately blind approval: real users must check the source. [Measurements and limits](docs/local_compass.md#fresh-cross-app-requests).
+
+On 130 new four-title choices in Chrome, the earlier 2B policy opened 87 correct records, the updated 2B policy 92, and GUI-Owl 4B 100. A follow-up router using history reached 104 on the **same cases**, with lower median but higher tail latency than 4B. The gains from distillation alone were inconclusive. See the separate tests of source retrieval, manual navigation and verified cross-app delivery below.
+
+**Local research workflows (RTX 4070 Laptop, 8 GB)** · [Study and limitations](docs/local_research.md) · [Offline ranking code](researchdesk/) · [Recompute and verify](eval/local_research.py)
+
+On 570 papers without a unique folder-name match, updating the classifier improved correct choices from 271 to 294. Nearest-neighbor retrieval also got 294. In a [follow-up](docs/local_research.md#when-two-retrieval-methods-disagree) on 128 difficult choices, retrieval beat the classifier 63 to 46. New visual adapters did not improve on the incumbent. Conference tracks stand in for preferences, not personal outcomes.
+
+**[Literature screening](docs/local_screening.md)** · Try `python -m researchdesk.screen --demo` with the `desk` extra. In 12 new reviews, adding abstracts improved macro recall from 58.41% to 65.56% at a 10% reading budget. On items missed by strong rules, the classifier did not outperform rule fusion.
+
+**[Across reading sessions](docs/local_screening.md#does-this-transfer-to-newer-publications)** · Reuse only confirmed examples with `--previous`. On newer titles, refitting reached 17.77% mean precision vs 17.50% for rule fusion. Off their shortlists there was no reliable gain.
+
 ---
 
 An end-to-end post-training, transition verification, and operator-acceleration codebase built around **`Qwen3-VL-8B-Instruct`** for closed-loop desktop GUI agents *(previously developed under `GUI-Transition-Verifier`)*.

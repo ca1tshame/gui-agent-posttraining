@@ -1,0 +1,20 @@
+{
+  "confirmed": {
+    "Language": ["a", "b"],
+    "Vision": ["c", "d"]
+  },
+  "titles": {
+    "a": "Pretraining methods for language translation",
+    "b": "Language modeling and text generation",
+    "c": "Image classification by patch embeddings",
+    "d": "Visual transfer for object detection",
+    "e": "Token mixing for short text",
+    "f": "Scene segmentation from depth",
+    "g": "Semantic scene segmentation in indoor spaces",
+    "h": "Representation of tokens for translation"
+  },
+  "sessions": [
+    {"e": "Language", "f": "Vision"},
+    {"g": "Vision", "h": "Language"}
+  ]
+}

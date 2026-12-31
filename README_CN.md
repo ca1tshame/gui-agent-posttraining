@@ -26,6 +26,20 @@
 
 </div>
 
+**视航 Compass · 笔记本上的持续学习** · [方法与失败案例](docs/local_compass.md) · [复算](eval/local_routing.py) · [脱敏记录](results/compass/) · [跨应用复算](eval/commute.py)
+
+48 个新科研请求中，相同预览机制下扩充历史，正确交付从 **23 增至 37**，而简单 CPU 基线达 **36** 且更快。隔离试验里刻意盲批，46 次写入中仍有 9 次错误，不能无人值守。[对照与边界](docs/local_compass.md#fresh-cross-app-requests)。
+
+Chrome 实际选读 130 组新题，每组四篇。旧 2B 选对 87 组，新 2B 选对 92 组，GUI-Owl 4B 选对 100 组。追加的记忆路由在**同一批题**选对 104 组，中位延迟比 4B 低，尾延迟反而更高。尚不能证明蒸馏本身带来稳定收益。另测了从全库查出处、手册导航和跨应用交付，不把四选一的分数当作任务成功率。
+
+**本地科研助手实验（RTX 4070 Laptop，8 GB）** · [方法、边界与实测](docs/local_research.md) · [离线代码](researchdesk/) · [逐题复算与汇总校验](eval/local_research.py)
+
+在书架名规则无法唯一判断的 570 篇论文中，更新分类器后从 271 篇提高到 294 篇，近邻检索也对了 294 篇。[两届论文复验](docs/local_research.md#when-two-retrieval-methods-disagree)中，128 个检索分歧难例上近邻答对 63 个，更新后的分类器答对 46 个。新视觉适配器没有超过原版。会议主题只是偏好代理，并非个人使用收益。
+
+**[文献初筛与难例对照](docs/local_screening.md)** · 安装 `desk` 依赖后运行 `python -m researchdesk.screen --demo`。在 12 个新综述的历史决定回放中，阅读预算为 10% 时，加入摘要使宏平均找回率从 58.41% 提高到 65.56%。排除强规则优先找到的论文后，分类器未超过规则融合。
+
+**[跨批次初筛](docs/local_screening.md#does-this-transfer-to-newer-publications)** · 用 `--previous` 只沿用明确判断。留出较新年份的论文评估，更新后的分类器平均查准率为 17.77%，规则融合为 17.50%。在各规则优先推荐的清单之外，未见可靠增益。
+
 ---
 
 围绕 **`Qwen3-VL-8B-Instruct`** 打造的多模态桌面 GUI Agent 后训练、状态转移验证与视觉算子加速工程体系 *（原仓库名：`GUI-Transition-Verifier`）*。

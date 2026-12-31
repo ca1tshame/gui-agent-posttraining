@@ -1,0 +1,24 @@
+{
+  "disjoint": {
+    "clean_train": 1864,
+    "dev": 1500,
+    "formerly_shared": 272,
+    "remaining_shared": 0,
+    "train": 3615
+  },
+  "non_vlm_shared_clicks": 440,
+  "ocr_clicks": {
+    "rank_reproduction_screen_past": 560,
+    "rank_reproduction_screen_text": 560,
+    "reached_screen_past": 560,
+    "reached_screen_text": 560
+  },
+  "screen_clicks": {
+    "base": 560,
+    "cite01o": 560,
+    "cite01o_cold": 560,
+    "cite01s": 560,
+    "opd01": 560,
+    "owl4": 560
+  }
+}
