@@ -165,3 +165,34 @@ def test_file_recommendations_are_not_permissions():
         titles_only(labels, [Example("secrets", batch[0])], batch)
     with pytest.raises(ValueError):
         titles_only(labels, [], ["foo"] * 301)
+
+
+def test_counterbalanced_histories_and_desktop_are_distinct():
+    from eval import desktop
+
+    summary = desktop.run()
+    assert summary["context"]["pairs"]["draft"]["both_plans"] == 23
+    assert summary["context"]["pairs"]["tfidf"]["both_plans"] == 24
+    assert summary["context"]["changes"] == {
+        "fixed: deferred with correct source": 10,
+        "fixed: wrong source": 2,
+        "fixed: wrong workflow": 2,
+    }
+    outcome = summary["desktop"]
+    assert outcome["n"] == 48
+    assert outcome["totals"]["written"] + outcome["review"]["wall"]["n"] == 48
+    assert outcome["totals"]["full"] == outcome["correct"]["wall"]["n"]
+
+
+def test_cannot_hide_desktop_errors_or_replace_the_denominator():
+    import json
+    from eval import desktop
+
+    data = json.loads((desktop.BASE / "desktop.json").read_bytes())
+    ref = desktop.source("cases")
+    with pytest.raises(ValueError):
+        desktop.check(data[:-1] + [data[0]], ref)
+    with pytest.raises(ValueError):
+        desktop.check([dict(data[0], full=not data[0]["full"])] + data[1:], ref)
+    with pytest.raises(ValueError):
+        desktop.check([dict(data[0], wall=float("nan"))] + data[1:], ref)

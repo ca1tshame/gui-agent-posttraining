@@ -8,6 +8,8 @@ From the repository root with Python 3.10+:
 
 ```sh
 python -m eval.local_routing
+python -m eval.commute
+python -m eval.desktop
 python -m pytest -q tests/test_compass.py
 ```
 
@@ -60,6 +62,12 @@ Run `python -m eval.commute` to recompute from the four checked files in [result
 - Against CPU: 6 wins and 5 losses, +2.08 points (−10.42 to +14.58). Against 4B: 2 wins and 1 loss. Neither establishes superiority. Across all arms: 208 physical saves, 32 deferrals, no tool exceptions. **48 paired requests, not 240 independent samples.** Timing includes actual model loads within the request and app/file work but not human review. These are conditional save times on different subsets. On the 46 paired writes, preview cost a median 9.30 s more than CPU.
 - The full router invoked the student on 29/48 requests and the teacher on 14/48. Its 24 cold requests and deliberate unloading under memory pressure mattered: warm completed-or-wrong writes had median 9.24 s. The standalone startup check below is not a revised estimate for this table.
 
+### What learning changed
+
+Within each of 24 pairs the *planning* request is identical (same purpose wording and source kind), but two test accounts require opposite tool sequences. The article sets differ, so this is a matched comparison **only for planning**. An account-blind deterministic planner with only this wording and source kind cannot give the right sequence to both members of a pair. With early history and review, 16/24 pairs received both correct plans; with expanded history and review, 23/24 did. **Single nearest trace with history got 24/24.** This shows the importance of context, not that a neural planner is necessary.
+
+Among the 14 previously incomplete requests converted to successful delivery, **10 already had the correct paper but no plan**, two had the wrong workflow and two had the wrong paper. Treating each wording pair as one sampling unit gave a descriptive +14.58 to +45.83 percentage-point bootstrap interval for the change, alongside the series-level interval above. Wording pairs and publication series overlap. Reusing the same two accounts limits transfer to individual users.
+
 ### Filing and retrieval are different problems
 
 For 170 unseen records across 10 series, a title-only word/character classifier trained on 30 → 238 earlier titles improved top-1 from 40 → 59 (+33/−14; ten-series bootstrap +1.54 to +21.12 points) and top-3 from 79 → 106. A full-history nearest neighbor got 52 and dense similarity 50. Agreement plus margins still got 25 of 45 proposals wrong; **no automatic folder choice**. Only recommendation logic is shipped in [shelves](../researchdesk/shelves.py). Label histories use public metadata, not actual private folders.
@@ -69,6 +77,22 @@ For 120 new verbatim inside-sentence queries against 33,909 abstracts, an invert
 ### Cold start is a separate measurement
 
 Twelve previously run requests were selected by route, not correctness. We opened the browser anew and really clicked for each method, balancing order. For six memory-only selections, deferring model acquisition eliminated all six model starts, reducing median time to click **11.05 → 2.03 s**. For the other six requiring models it did not help: **11.59 → 11.90 s**. The harness checked the same model-visible crop and outcome, not identical entire browser windows. A separate cancellation interrupted startup with no result, taking about 2.15 s to close resources. This is a route-conditioned systems check, not another success evaluation or a measurement of 48 complete deliveries.
+
+### Desktop replication, after the routing change
+
+`python -m eval.desktop` verifies [48 minimized UI outcomes](../results/commute/desktop.json) and the context analysis above. This was **a second execution of the same 48 requests**, not a second test set. A single Windows desktop session started cold with retention enabled, respecting the memory guard for JupyterLab. The workbench's own Qt controls were exercised, including an explicit similarity lookup, the extra review for provisional plans and real confirmation dialogs. Only isolated researcher-owned copies could receive test confirmations. Each test account used a separate copy of its earlier history and did not learn during evaluation. No production or private files needed.
+
+All 48 visible input crops, title selections and output plans (including deferrals) matched the original expanded-preview arm. The browser was actually opened and checked each time. The 46 real outputs included 46 RIS files, 23 Writer workflows and 23 JupyterLab updates. Nine were wrong-source writes, two were deferred, and 37 were correct. The external verification checked file contents against their original run receipts and the intended output order.
+
+| Requests | n | Selection P50 | Total P50 | Total P95 |
+|---|--:|--:|--:|--:|
+| All, including two deferrals | 48 | 2.83 s | 11.69 s | 30.45 s |
+| With a write | 46 | 2.86 s | 11.91 s | 30.61 s |
+| Correct deliveries only | 37 | 2.85 s | 11.62 s | 27.79 s |
+| Write, model started during this request | 19 | 15.33 s | 25.29 s | 34.84 s |
+| Write, no new model start | 27 | 1.51 s | 9.50 s | 12.44 s |
+
+Timing starts with the Select button and includes the confirmations and application read-back, not choosing the four inputs, typing or human think time. No new load can mean an already-resident model or a memory-only selection. Nineteen requests used no vision inference, 15 queried only the student, 14 queried both. The 779.6 s session used a different execution order from the five-arm comparison (one continuous arm, same relative case order). **Do not divide the two medians to claim a causal speedup.** The long tail remains expensive.
 
 ## Practical next step
 
